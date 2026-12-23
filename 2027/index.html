@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paušální daň, nebo výdajový paušál 2027? · Kalkulačka OSVČ</title>
+<meta name="description" content="Srovnání paušální daně a výdajového paušálu pro rok 2027 včetně nových slev, EET OFF a meziročního rozdílu proti roku 2026.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Tiskopis č. 1 · rok <b>2027</b> · <a href="prechod-autor-hpp/">z autorské smlouvy na HPP 2027</a> · <a href="../">verze 2026</a></div>
+  <h1>Paušální daň, nebo <span class="u">výdajový paušál</span> v roce 2027?</h1>
+  <p class="lede">Vyberte svůj výdajový paušál a zadejte příjem. Uvidíte, který režim vás v roce 2027 vyjde levněji, o jaké slevy v paušální dani přijdete a kolik zaplatíte navíc proti roku 2026.</p>
+</header>
+
+<noscript><p class="notice">Kalkulačka potřebuje JavaScript.</p></noscript>
+<div class="grid">
+  <form class="sheet" id="form" aria-label="Vstupní údaje">
+    <h2><span class="no">odd. A</span>Vaše situace</h2>
+    <div class="form">
+      <fieldset>
+        <legend>Váš výdajový paušál</legend>
+        <div class="toggle">
+          <label><input type="radio" name="sazba" value="80">80 %</label>
+          <label><input type="radio" name="sazba" value="60" checked>60 %</label>
+          <label><input type="radio" name="sazba" value="40">40 %</label>
+        </div>
+        <div class="hint" id="sazbaHint"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Příjem z podnikání (bez odečtení výdajů)</legend>
+        <div class="toggle" style="margin-bottom:8px">
+          <label><input type="radio" name="obdobi" value="mesic" checked>Měsíčně</label>
+          <label><input type="radio" name="obdobi" value="rok">Ročně</label>
+        </div>
+        <div class="unit"><input class="big" type="number" id="prijem" min="0" step="any" inputmode="numeric" value="60000" aria-label="Příjem z podnikání"><span id="prijemUnit">Kč / měsíc</span></div>
+        <input type="range" id="prijemRange" min="0" max="200000" step="1000" value="60000" aria-label="Příjem z podnikání, posuvník">
+        <div class="hint" id="prijemAlt"></div>
+      </fieldset>
+
+      <div>
+        <label class="fl" for="vydaje">Skutečné výdaje za rok (nepovinné)</label>
+        <input type="number" id="vydaje" min="0" step="any" inputmode="numeric" placeholder="nevyplněno">
+        <div class="hint">Když je vyplníte, přibude třetí varianta a výdaje se odečtou i od čistého příjmu ve všech ostatních.</div>
+      </div>
+
+      <div class="two">
+        <div><label class="fl" for="deti">Počet dětí</label><input type="number" id="deti" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
+        <div><label class="fl" for="skolkaDeti">Z toho ve školce</label><input type="number" id="skolkaDeti" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
+      </div>
+      <div id="skolkovneBox" hidden>
+        <label class="fl" for="skolkovne">Školkovné celkem za rok</label>
+        <input type="number" id="skolkovne" min="0" step="any" inputmode="numeric" value="0">
+        <div class="hint">Nová sleva od roku 2027: zaplacená částka bez stravného, nejvýš 24 900 Kč na dítě.</div>
+      </div>
+
+      <div class="two">
+        <div><label class="fl" for="uroky">Úroky z hypotéky za rok</label><input type="number" id="uroky" min="0" step="any" inputmode="numeric" value="0"></div>
+        <div><label class="fl" for="penze">Spoření na stáří za rok</label><input type="number" id="penze" min="0" step="any" inputmode="numeric" value="0"></div>
+      </div>
+      <div class="hint" style="margin-top:-14px">U penzijka zadejte jen část vkladu nad 1 700 Kč měsíčně, u DIP a životního pojištění celý vklad. Odečte se nejvýš 48 000 Kč.</div>
+
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="stareUroky"><span>Bydlení pořízené do konce roku 2020<span class="hint">Limit odpočtu úroků je 300 000 Kč, jinak 150 000 Kč.</span></span></label>
+        <label class="check"><input type="checkbox" id="manzel"><span>Sleva na manžela nebo manželku (24 840 Kč)<span class="hint">Pečuje o dítě do 3 let a jeho či její příjem nepřesáhne 68 000 Kč za rok.</span></span></label>
+        <label class="check"><input type="checkbox" id="student"><span>Jsem student (4 020 Kč, nově od roku 2027)<span class="hint">Do 26 let, v prezenčním doktorském studiu do 28 let.</span></span></label>
+        <label class="check"><input type="checkbox" id="zacatek"><span>Začínám podnikat<span class="hint">V prvních třech letech je minimální základ sociálního pojištění nižší. Paušální zálohy to nesnižuje.</span></span></label>
+        <label class="check"><input type="checkbox" id="eet"><span>V roce 2027 začnu evidovat tržby (EET)<span class="hint">Jednorázová sleva do 5 000 Kč v běžném režimu.</span></span></label>
+        <label class="check"><input type="checkbox" id="eetOff"><span>V paušální dani chci EET OFF<span class="hint" id="eetOffHint"></span></span></label>
+      </div>
+
+      <div class="assump">Počítáme s hlavní činností po celý rok, jediným druhem příjmů, neplátcem DPH bez souběžného zaměstnání a se stejným příjmem v letech 2026 i 2027 (pásmo paušální daně se posuzuje podle předchozího roku).</div>
+    </div>
+  </form>
+
+  <main class="results">
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="cards" id="cards"></div>
+
+    <section class="sheet">
+      <h2><span class="no">odd. B</span>Co v paušální dani neuplatníte</h2>
+      <div class="body" id="ztraty"></div>
+    </section>
+
+    <section class="sheet">
+      <h2><span class="no">odd. C</span>O kolik zaplatíte víc než v roce 2026</h2>
+      <div class="body" id="mezirok"></div>
+    </section>
+
+    <section class="sheet">
+      <h2><span class="no">odd. D</span>Kde se to láme</h2>
+      <div class="body" id="tabulka"></div>
+    </section>
+
+    <section class="sheet">
+      <h2><span class="no">odd. E</span>Stejný čistý příjem v zaměstnání</h2>
+      <div class="body" id="hpp"></div>
+    </section>
+
+    <div class="notice">
+      <p><b>Do pondělí 11. ledna 2027</b> je potřeba oznámit vstup do paušálního režimu, změnu pásma i přihlášení k EET OFF. Kdo v režimu pokračuje beze změny, nic neoznamuje, jen si od lednové zálohy (splatná 20. ledna) upraví trvalý příkaz.</p>
+      <p>Překročíte-li během roku limit svého pásma, doplatíte po skončení roku rozdíl za všech 12 měsíců.</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="button" id="odkaz">Zkopírovat odkaz s výpočtem</button>
+      <button class="btn" type="button" id="tisk">Vytisknout / uložit PDF</button>
+      <span class="status" id="stav" role="status"></span>
+    </div>
+
+    <footer>
+      <p>Orientační výpočet, nejde o daňové poradenství. Nepočítáme vedlejší činnost, souběh se zaměstnáním, slevy na invaliditu a ZTP/P, dary ani dobrovolné nemocenské pojištění OSVČ.</p>
+      <p id="parametry"></p>
+      <p>Prameny, ověřeno 23. 12. 2026:
+        <a href="https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off">Finanční správa – zálohy 2027 a EET OFF</a> ·
+        <a href="https://www.cssz.gov.cz/-/prehled-nejdulezitejsich-udaju-pro-socialni-zabezpeceni-v-roce-2027">ČSSZ – údaje pro rok 2027</a> ·
+        <a href="https://mpsv.gov.cz/minimalni-mzda-v-roce-2027-vzroste-na-24-900-korun">MPSV – minimální mzda</a> ·
+        <a href="https://www.zakonyprolidi.cz/cs/2026-177">nařízení vlády č. 177/2026 Sb.</a> ·
+        <a href="https://www.zakonyprolidi.cz/cs/2026-180">zákon č. 180/2026 Sb. – nové slevy</a></p>
+    </footer>
+  </main>
+</div>
+</div>
+
+<script src="dane2027.js"></script>
+<script src="spolecne.js"></script>
+<script>
+"use strict";
+const { $, fmt, pct, vic, cislo } = Stranka;
+const P = Dane.parametry(2027), P26 = Dane.parametry(2026);
+const RIM = ["", "I.", "II.", "III."];
+
+const SAZBA_HINT = {
+  80: "Zemědělství a řemeslné živnosti.",
+  60: "Ostatní živnosti (volné, vázané, koncesované).",
+  40: "Autorská práva, svobodná povolání a další činnosti mimo živnost."
+};
+$("parametry").textContent = `Parametry 2027: paušální zálohy ${[1, 2, 3].map(i => fmt(P.pausal[i].dan + P.pausal[i].soc + P.pausal[i].zdr)).join(" / ")} · minimální zálohy ${fmt(P.socMinZaloha)} sociální (začínající ${fmt(P.socMinZalohaZacatek)}) a ${fmt(P.zdrMinZaloha)} zdravotní · průměrná mzda ${fmt(P.prumernaMzda)} · minimální mzda ${fmt(P.minMzda)} · sazba 23 % od základu ${fmt(P.hranice23)} · strop sociálního pojištění ${fmt(P.socMax)}.`;
+
+const POLE = { cisla: ["prijem", "vydaje", "deti", "skolkaDeti", "skolkovne", "uroky", "penze"],
+               ano: ["stareUroky", "manzel", "student", "zacatek", "eet", "eetOff"], volby: ["sazba", "obdobi"] };
+
+function vstup() {
+  const rocne = Stranka.volba("obdobi") === "rok";
+  const s = {};
+  for (const id of ["deti", "skolkaDeti", "skolkovne", "uroky", "penze"]) s[id] = cislo(id);
+  for (const id of ["stareUroky", "manzel", "student", "zacatek", "eet"]) s[id] = $(id).checked;
+  return { sazba: +Stranka.volba("sazba") / 100, rocne, prijem: Math.round(cislo("prijem") * (rocne ? 1 : 12)),
+           vydaje: $("vydaje").value.trim() === "" ? null : cislo("vydaje"), eetOff: $("eetOff").checked, s };
+}
+
+/* varianty, mezi kterými si člověk se zvoleným výdajovým paušálem může skutečně vybrat */
+function varianty(P, v) {
+  const pd = Dane.pausalniDan(P, v.prijem, v.sazba, v.eetOff);
+  const vp = Dane.osvc(P, v.prijem, Dane.pausalniVydaje(P, v.prijem, v.sazba), v.s);
+  const out = [
+    pd ? { klic: "pausal", nazev: "Paušální daň", ...pd,
+           popis: `${RIM[pd.pasmo]} pásmo, ${fmt(pd.mesicne)} měsíčně${pd.prirazka ? " včetně přirážky EET OFF" : ""}. Bez přiznání a přehledů.` }
+       : { klic: "pausal", nazev: "Paušální daň", na: true, popis: "Při ročním příjmu nad 2 mil. Kč ji nelze využít." },
+    { klic: "vp", nazev: `Výdajový paušál ${v.sazba * 100} %`, ...vp, popis: "Daňové přiznání a přehledy, slevy i odpočty uplatníte." }
+  ];
+  if (v.vydaje !== null) out.push({ klic: "skut", nazev: "Skutečné výdaje", ...Dane.osvc(P, v.prijem, v.vydaje, v.s), popis: "Daňová evidence nebo účetnictví, slevy i odpočty uplatníte." });
+  return out;
+}
+
+function karta(x, best, v) {
+  if (x.na) return `<div class="card"><h3>${x.nazev}</h3><div class="total">–</div><p class="hint">${x.popis}</p></div>`;
+  const rozdil = x.celkem - best.celkem;
+  return `<div class="card${rozdil === 0 ? " best" : ""}">
+    ${rozdil === 0 ? '<div class="badge">Nejlevnější</div>' : ""}
+    <h3>${x.nazev}</h3><div class="sub">${x.popis}</div>
+    <div class="total">${fmt(x.celkem)}</div>
+    <div class="eff">${v.prijem ? pct(x.celkem / v.prijem) + " příjmů, " : ""}za rok</div>
+    <table>
+      <tr><th scope="row">${x.dan < 0 ? "Daňový bonus" : "Daň z příjmů"}</th><td>${x.dan < 0 ? "+" + fmt(-x.dan) : fmt(x.dan)}</td></tr>
+      <tr><th scope="row">Sociální pojištění</th><td>${fmt(x.soc)}</td></tr>
+      <tr><th scope="row">Zdravotní pojištění</th><td>${fmt(x.zdr)}</td></tr>
+    </table>
+    <div class="foot"><div class="pair"><span>${v.vydaje === null ? "Zbude po odvodech" : "Zbude po odvodech a výdajích"}</span><b>${fmt(v.prijem - (v.vydaje || 0) - x.celkem)}</b></div>
+    <div class="delta${rozdil ? "" : " zero"}">${rozdil ? "o " + fmt(rozdil) + " ročně víc" : "nejnižší odvody"}</div></div>
+  </div>`;
+}
+
+const SLEVY = {
+  uroky: "Odpočet úroků z hypotéky", penze: "Odpočet spoření na stáří", manzel: "Sleva na manžela nebo manželku",
+  student: "Sleva na studenta", eet: "Sleva na evidenci tržeb", skolka: "Sleva za školku", deti: "Zvýhodnění na děti"
+};
+function ztraty(v, vse) {
+  const bezny = vse.filter(x => !x.na && x.klic !== "pausal").reduce((a, b) => b.celkem < a.celkem ? b : a);
+  const vydaje = bezny.klic === "skut" ? v.vydaje : Dane.pausalniVydaje(P, v.prijem, v.sazba);
+  const r = Dane.rozpadSlev(P, v.prijem, vydaje, v.s);
+  if (!r.length) return "<p>V paušální dani se neuplatní žádná sleva ani odpočet. Vy jste žádné nezadali, takže tu o nic nepřicházíte.</p>";
+  return `<p>V paušální dani se neuplatní žádná sleva ani odpočet a daňový bonus se nevyplácí. V běžném režimu (${bezny.nazev.toLowerCase()}) vám přitom ušetří:</p>
+  <ul class="rows">${r.map(x => `<li><span>${SLEVY[x.klic]}</span><span class="amt">${fmt(x.castka)}</span></li>`).join("")}
+    <li><b>Celkem</b><span class="amt">${fmt(r.reduce((a, x) => a + x.castka, 0))}</span></li></ul>
+  ${r.some(x => !x.castka) ? '<p class="note">0 Kč znamená, že daň vynulovaly už předchozí položky a tahle nic dalšího nepřinese.</p>' : ""}`;
+}
+
+function mezirok(v, var27) {
+  const var26 = varianty(P26, v);
+  const radky = var27.map((x, i) => [x, var26[i]]).filter(([a, b]) => !a.na && !b.na);
+  return `<div class="scroll"><table><thead><tr><th scope="col">Odvody za rok</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">Rozdíl</th></tr></thead><tbody>
+    ${radky.map(([a, b]) => `<tr><th scope="row">${a.nazev}</th><td>${fmt(b.celkem)}</td><td>${fmt(a.celkem)}</td><td>${vic(a.celkem - b.celkem)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="note">Stejný příjem a stejná situace v obou letech. Minimální odvody rostou s průměrnou mzdou (48 967 → 51 663 Kč). Slevu na studenta, školkovné, slevu na evidenci tržeb a EET OFF zavádí až rok 2027.</p>`;
+}
+
+const UROVNE = [300000, 500000, 700000, 900000, 1000000, 1200000, 1500000, 1800000, 2000000];
+function intervaly(v) {
+  const out = []; let od = null;
+  for (let p = 100000; p <= 2000000; p += 1000) {
+    const [a, b] = varianty(P, { ...v, prijem: p, vydaje: null });
+    const lepsi = a.celkem < b.celkem;
+    if (lepsi && od === null) od = p;
+    if (!lepsi && od !== null) { out.push([od, p - 1000]); od = null; }
+  }
+  if (od !== null) out.push([od, 2000000]);
+  return out;
+}
+let cache = { klic: "", html: "" };
+function tabulka(v) {
+  const klic = JSON.stringify([v.sazba, v.eetOff, v.s, v.prijem]);
+  if (cache.klic === klic) return cache.html;
+  const iv = intervaly(v);
+  const veta = iv.length
+    ? `S vaším nastavením je paušální daň levnější při ročním příjmu ${iv.map(([a, b]) => `<b>${fmt(a)} až ${fmt(b)}</b>`).join(" a znovu ")}. Jinak vyjde lépe výdajový paušál ${v.sazba * 100} %.`
+    : `S vaším nastavením vychází výdajový paušál ${v.sazba * 100} % levněji nebo stejně při jakémkoli příjmu do 2 mil. Kč.`;
+  const urovne = [...new Set([...UROVNE, ...(v.prijem > 0 && v.prijem <= 2000000 ? [v.prijem] : [])])].sort((a, b) => a - b);
+  const html = `<p>${veta}</p><div class="scroll"><table><thead><tr><th scope="col">Roční příjem</th><th scope="col">Pásmo</th><th scope="col">Paušální daň</th><th scope="col">Výdajový paušál</th></tr></thead><tbody>
+    ${urovne.map(p => { const [a, b] = varianty(P, { ...v, prijem: p, vydaje: null });
+      return `<tr${p === v.prijem ? ' class="me"' : ""}><th scope="row">${fmt(p)}${p === v.prijem ? " (vy)" : ""}</th><td>${RIM[a.pasmo]}</td><td${a.celkem <= b.celkem ? ' class="win"' : ""}>${fmt(a.celkem)}</td><td${b.celkem <= a.celkem ? ' class="win"' : ""}>${fmt(b.celkem)}</td></tr>`; }).join("")}
+  </tbody></table></div><p class="note">Zeleně je levnější režim. Skutečné výdaje se do tabulky nepočítají.</p>`;
+  cache = { klic, html };
+  return html;
+}
+
+function hpp(v, best) {
+  const cil = v.prijem - (v.vydaje || 0) - best.celkem;
+  if (cil <= 0) return `<p>Po odvodech${v.vydaje === null ? "" : " a výdajích"} vám nic nezbude, není tedy co porovnávat.</p>`;
+  const nalezena = Dane.hledejHrubou(g => Dane.zamestnanec(P, g, v.s).cista, cil, 100);
+  const pod = nalezena < P.minMzda, hruba = Math.max(nalezena, P.minMzda);
+  const z = Dane.zamestnanec(P, hruba, v.s);
+  const r = z.naklad - v.prijem;
+  return `<p>Varianta ${best.nazev.toLowerCase()} vám nechá <b>${fmt(cil)}</b> za rok, tedy ${fmt(cil / 12)} měsíčně. ${pod ? "Už minimální mzda by vám dala víc:" : "Stejně si vyděláte v zaměstnání takto:"}</p>
+  <table>
+    <tr><th scope="row">Hrubá mzda${pod ? " (minimální)" : ""}</th><td>${fmt(hruba)} / měs.</td></tr>
+    <tr><th scope="row">Čistá mzda, průměr za rok</th><td>${fmt(z.cista / 12)} / měs.</td></tr>
+    <tr><th scope="row">Celkový náklad zaměstnavatele</th><td>${fmt(z.naklad / 12)} / měs.</td></tr>
+    <tr><th scope="row">Náklad proti vaší fakturaci</th><td>${vic(r / 12)} / měs.</td></tr>
+  </table>
+  <p class="note">Se stejnými slevami a odpočty, po ročním zúčtování. Zaměstnanec má navíc placenou dovolenou, svátky a nemocenskou, tu do srovnání nepočítáme.${z.nadStropem ? ` Hrubá mzda překročí roční strop ${fmt(P.socMax)}, z částky nad ním se sociální pojistné neplatí.` : ""}</p>`;
+}
+
+function render() {
+  const v = vstup();
+  $("prijemUnit").textContent = v.rocne ? "Kč / rok" : "Kč / měsíc";
+  $("prijemAlt").textContent = v.rocne ? `= ${fmt(v.prijem / 12)} měsíčně` : `= ${fmt(v.prijem)} za rok`;
+  $("sazbaHint").textContent = SAZBA_HINT[v.sazba * 100];
+  const offJde = v.prijem <= P.eetOffMaxPrijem;
+  $("eetOffHint").textContent = !v.eetOff || offJde ? "Tržby neevidujete a k záloze přidáte 1 400 Kč měsíčně. Jen I. pásmo a příjem do 1 mil. Kč."
+    : "Při ročním příjmu nad 1 mil. Kč EET OFF využít nelze, přirážku proto nepočítáme.";
+  $("skolkovneBox").hidden = Math.min(v.s.skolkaDeti, v.s.deti) < 1;
+
+  const vse = varianty(P, v), dost = vse.filter(x => !x.na).sort((a, b) => a.celkem - b.celkem);
+  const best = dost[0], druha = dost[1];
+  const uspora = druha ? druha.celkem - best.celkem : 0;
+  $("verdict").innerHTML = `<div class="label">Nejlevnější pro vás v roce 2027</div>
+    <div class="main">${!druha ? best.nazev : uspora ? `${best.nazev}, ušetříte <mark>${fmt(uspora)}</mark> ročně` : `${best.nazev} a ${druha.nazev.toLowerCase()} vyjdou stejně`}</div>
+    <div class="sub">Na odvodech zaplatíte ${fmt(best.celkem)} za rok${uspora ? `, další v pořadí (${druha.nazev.toLowerCase()}) stojí ${fmt(druha.celkem)}` : ""}.${dost.length === 1 ? " Paušální daň při příjmu nad 2 mil. Kč využít nelze." : ""}</div>`;
+  $("cards").innerHTML = vse.map(x => karta(x, best, v)).join("");
+  $("ztraty").innerHTML = ztraty(v, vse);
+  $("mezirok").innerHTML = mezirok(v, vse);
+  $("tabulka").innerHTML = tabulka(v);
+  $("hpp").innerHTML = hpp(v, best);
+}
+
+/* posuvník a pole příjmu drží stejnou hodnotu; pole může jít i nad rozsah posuvníku */
+function nastavPosuvnik() {
+  const rocne = Stranka.volba("obdobi") === "rok", r = $("prijemRange");
+  r.max = rocne ? 2400000 : 200000; r.step = rocne ? 10000 : 1000;
+  r.value = cislo("prijem");
+}
+$("prijemRange").addEventListener("input", () => { $("prijem").value = $("prijemRange").value; });
+document.querySelectorAll('input[name="obdobi"]').forEach(r => r.addEventListener("change", () => {
+  $("prijem").value = r.value === "rok" ? Math.round(cislo("prijem") * 12) : Math.round(cislo("prijem") / 12 * 100) / 100;   // na haléře, aby přepnutí tam a zpět nic nezměnilo
+}));
+Stranka.start(POLE, () => { nastavPosuvnik(); render(); });
+</script>
+</body>
+</html>

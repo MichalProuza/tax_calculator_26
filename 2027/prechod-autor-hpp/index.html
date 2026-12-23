@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Z autorské smlouvy na HPP v roce 2027 · Kalkulačka</title>
+<meta name="description" content="Srovnání autorského honoráře a hrubé mzdy na HPP podle parametrů roku 2027: čistý příjem, náklad firmy a příspěvek na penzijko.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Tiskopis č. 2 · rok <b>2027</b> · <a href="../">kalkulačka OSVČ 2027</a> · <a href="../../prechod-autor-hpp/">verze 2026</a></div>
+  <h1>Z autorské smlouvy <span class="u">na HPP</span> v roce 2027</h1>
+  <p class="lede">Zadejte dnešní měsíční honorář a hrubou mzdu, o které jednáte. Uvidíte, co to udělá s vaším čistým příjmem a s nákladem firmy, a najdete mzdu, při které vyjdete stejně vy nebo firma.</p>
+</header>
+
+<noscript><p class="notice">Kalkulačka potřebuje JavaScript.</p></noscript>
+<div class="grid">
+  <form class="sheet" id="form" aria-label="Vstupní údaje">
+    <h2><span class="no">odd. A</span>Vstupy</h2>
+    <div class="form">
+      <div>
+        <label class="fl" for="honorar">Dnešní honorář za měsíc</label>
+        <div class="unit"><input class="big" type="number" id="honorar" min="0" step="any" inputmode="numeric" value="60000"><span>Kč / měsíc</span></div>
+        <div class="hint" id="honorarHint"></div>
+      </div>
+
+      <fieldset>
+        <legend>Jak honorář daníte</legend>
+        <div class="toggle">
+          <label><input type="radio" name="rezim" value="pausal" checked>Paušální daň</label>
+          <label><input type="radio" name="rezim" value="vp">Paušál 40 %</label>
+        </div>
+        <div class="hint" id="rezimHint"></div>
+      </fieldset>
+
+      <div>
+        <label class="fl" for="hruba">Hrubá mzda na HPP</label>
+        <div class="unit"><input class="big" type="number" id="hruba" min="24900" step="any" inputmode="numeric" value="50000"><span>Kč / měsíc</span></div>
+        <input type="range" id="hrubaRange" min="24900" max="250000" step="100" value="50000" aria-label="Hrubá mzda na HPP, posuvník">
+        <div class="hint">Nejméně 24 900 Kč, minimální mzda pro plný úvazek v roce 2027.</div>
+      </div>
+
+      <div class="two">
+        <div><label class="fl" for="deti">Počet dětí</label><input type="number" id="deti" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
+        <div><label class="fl" for="skolkaDeti">Z toho ve školce</label><input type="number" id="skolkaDeti" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
+      </div>
+      <div id="skolkovneBox" hidden>
+        <label class="fl" for="skolkovne">Školkovné celkem za rok</label>
+        <input type="number" id="skolkovne" min="0" step="any" inputmode="numeric" value="0">
+        <div class="hint">Nová sleva od roku 2027: zaplacená částka bez stravného, nejvýš 24 900 Kč na dítě.</div>
+      </div>
+
+      <div>
+        <label class="fl" for="prispevek">Příspěvek firmy na penzijko nebo DIP za rok</label>
+        <input type="number" id="prispevek" min="0" max="50000" step="any" inputmode="numeric" value="50000">
+        <div class="hint">Do 50 000 Kč ročně bez daně a pojistného. Použije se v oddílu C.</div>
+      </div>
+
+      <div class="assump">Počítáme s honorářem po všech 12 měsíců, hlavní činností, neplátcem DPH a jediným druhem příjmů. Částky jsou roční výsledek dělený dvanácti, na HPP tedy po ročním zúčtování. Ze slev bereme slevu na poplatníka, děti a školkovné, v paušální dani žádnou z nich uplatnit nelze.</div>
+    </div>
+  </form>
+
+  <main class="results">
+    <div class="verdict split" id="verdict" aria-live="polite"></div>
+    <div class="cards" id="cards"></div>
+
+    <section class="sheet">
+      <h2><span class="no">odd. B</span>O jaké mzdě jednat</h2>
+      <div class="body"><ul class="rows" id="orientace"></ul></div>
+    </section>
+
+    <section class="sheet">
+      <h2><span class="no">odd. C</span>Část mzdy jako příspěvek na stáří</h2>
+      <div class="body" id="penzijko"></div>
+    </section>
+
+    <div class="notice" id="upozorneni" hidden></div>
+
+    <div class="actions">
+      <button class="btn" type="button" id="odkaz">Zkopírovat odkaz s výpočtem</button>
+      <button class="btn" type="button" id="tisk">Vytisknout / uložit PDF</button>
+      <span class="status" id="stav" role="status"></span>
+    </div>
+
+    <footer>
+      <p>Orientační výpočet, nejde o daňové poradenství. Na HPP máte navíc placenou dovolenou, svátky, nemocenskou a případné benefity. Do srovnání je nepočítáme, takže skutečná hodnota HPP je vyšší, než ukazuje samotná čistá mzda.</p>
+      <p id="parametry"></p>
+      <p>Prameny, ověřeno 23. 12. 2026:
+        <a href="https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off">Finanční správa – zálohy 2027</a> ·
+        <a href="https://www.cssz.gov.cz/-/prehled-nejdulezitejsich-udaju-pro-socialni-zabezpeceni-v-roce-2027">ČSSZ – údaje pro rok 2027</a> ·
+        <a href="https://mpsv.gov.cz/minimalni-mzda-v-roce-2027-vzroste-na-24-900-korun">MPSV – minimální mzda</a> ·
+        <a href="https://www.zakonyprolidi.cz/cs/1992-589">zákon č. 589/1992 Sb. – sazby pojistného</a> ·
+        <a href="https://www.zakonyprolidi.cz/cs/2026-180">zákon č. 180/2026 Sb. – školkovné</a></p>
+    </footer>
+  </main>
+</div>
+</div>
+
+<script src="../dane2027.js"></script>
+<script src="../spolecne.js"></script>
+<script>
+"use strict";
+const { $, fmt, vic, cislo } = Stranka;
+const P = Dane.parametry(2027);
+const RIM = ["", "I.", "II.", "III."];
+const POLE = { cisla: ["honorar", "hruba", "deti", "skolkaDeti", "skolkovne", "prispevek"], ano: [], volby: ["rezim"] };
+
+$("parametry").textContent = `Parametry 2027: paušální zálohy ${[1, 2, 3].map(i => fmt(P.pausal[i].dan + P.pausal[i].soc + P.pausal[i].zdr)).join(" / ")} · minimální zálohy OSVČ ${fmt(P.socMinZaloha)} sociální a ${fmt(P.zdrMinZaloha)} zdravotní · zaměstnanec 7,1 % a 4,5 %, zaměstnavatel 24,8 % a 9 % · sazba 23 % od měsíční mzdy ${fmt(P.hranice23 / 12)} · strop sociálního pojištění ${fmt(P.socMax)} ročně.`;
+
+/* mzda i náklad jako měsíční průměr */
+function hpp(hruba, s) {
+  const z = Dane.zamestnanec(P, hruba, s);
+  return { ...z, mesHruba: hruba, mesCista: z.cista / 12, mesNaklad: z.naklad / 12 };
+}
+
+function dnes(honorar, rezim, s) {
+  const rok = Math.round(honorar * 12);
+  const pd = rezim === "pausal" ? Dane.pausalniDan(P, rok, .4, false) : null;
+  const x = pd || Dane.osvc(P, rok, Dane.pausalniVydaje(P, rok, .4), s);
+  return { ...x, pd, nelze: rezim === "pausal" && !pd, mesCista: (rok - x.celkem) / 12 };
+}
+
+function radekDane(dan) {
+  return `<tr><th scope="row">${dan < 0 ? "Daňový bonus na děti" : "Daň z příjmů"}</th><td>${dan < 0 ? "+" : "−"}${fmt(Math.abs(dan) / 12)}</td></tr>`;
+}
+
+function blok(nadpis, rozdil, nove, stare, dobre) {
+  const nic = Math.abs(rozdil) < 100;              // pod stokorunu jde jen o zaokrouhlení
+  const cls = nic ? "ok" : (rozdil > 0) === dobre ? "ok" : dobre ? "down" : "up";
+  return `<div><div class="label">${nadpis}</div>
+    <div class="main ${cls}">${nic ? "stejně" : vic(rozdil)}</div>
+    <div class="sub">${fmt(nove)} místo ${fmt(stare)} měsíčně${nic ? "" : `, za rok ${vic(rozdil * 12)}`}</div></div>`;
+}
+
+function smer(x, vicTxt, mineTxt) {
+  return Math.abs(x) < 100 ? "prakticky stejně" : `o ${fmt(Math.abs(x))} ${x > 0 ? vicTxt : mineTxt}`;
+}
+
+function render() {
+  const honorar = cislo("honorar"), rezim = Stranka.volba("rezim");
+  const hruba = Math.max(P.minMzda, cislo("hruba"));
+  const s = { deti: cislo("deti"), skolkaDeti: cislo("skolkaDeti"), skolkovne: cislo("skolkovne") };
+  $("hrubaRange").value = hruba;
+  $("skolkovneBox").hidden = Math.min(s.skolkaDeti, s.deti) < 1;
+  $("honorarHint").textContent = `= ${fmt(honorar * 12)} za rok`;
+
+  const a = dnes(honorar, rezim, s), h = hpp(hruba, s);
+  $("rezimHint").textContent = a.pd ? `${RIM[a.pd.pasmo]} pásmo podle ročního příjmu, ${fmt(a.pd.mesicne)} měsíčně.`
+    : a.nelze ? "Nad 2 mil. Kč ročně paušální daň nejde, počítáme výdajový paušál 40 %."
+    : "Daň a pojistné z příjmu po odečtení 40 % (výdaje nejvýš 800 000 Kč).";
+
+  $("verdict").innerHTML = blok("Váš čistý příjem", h.mesCista - a.mesCista, h.mesCista, a.mesCista, true)
+    + blok("Náklad firmy", h.mesNaklad - honorar, h.mesNaklad, honorar, false);
+
+  const lze = Dane.zvyhodneniDeti(P, Dane.situace(s).deti);
+  $("cards").innerHTML = `
+    <div class="card best"><div class="badge now">Dnes</div><h3>Autorský honorář</h3>
+      <div class="sub">${a.pd ? `Paušální daň, ${RIM[a.pd.pasmo]} pásmo. Bez přiznání a přehledů.` : "Výdajový paušál 40 %, přiznání a přehledy."}</div>
+      <table><tr><th scope="row">Fakturovaný honorář</th><td>${fmt(honorar)}</td></tr>
+        ${a.pd ? `<tr><th scope="row">Paušální záloha</th><td>−${fmt(a.pd.mesicne)}</td></tr>`
+          : `${radekDane(a.dan)}<tr><th scope="row">Sociální pojištění</th><td>−${fmt(a.soc / 12)}</td></tr><tr><th scope="row">Zdravotní pojištění</th><td>−${fmt(a.zdr / 12)}</td></tr>`}
+      </table>
+      ${a.pd && lze ? `<p class="note">Zvýhodnění na děti (${fmt(lze / 12)} měsíčně) v paušální dani uplatnit nejde, na HPP ano.</p>` : ""}
+      <div class="foot"><div class="pair"><span>Čistý příjem</span><b>${fmt(a.mesCista)}</b></div>
+      <div class="pair"><span>Náklad firmy</span><b class="cost">${fmt(honorar)}</b></div></div></div>
+    <div class="card"><div class="badge">Nově</div><h3>HPP</h3>
+      <div class="sub">Měsíční průměr po ročním zúčtování.</div>
+      <table><tr><th scope="row">Hrubá mzda</th><td>${fmt(hruba)}</td></tr>
+        ${radekDane(h.dan)}
+        <tr><th scope="row">Sociální pojištění (7,1 %)</th><td>−${fmt(h.soc / 12)}</td></tr>
+        <tr><th scope="row">Zdravotní pojištění (4,5 %)</th><td>−${fmt(h.zdr / 12)}</td></tr>
+        <tr><th scope="row">Odvody firmy navíc</th><td>${fmt((h.firmaSoc + h.firmaZdr) / 12)}</td></tr></table>
+      <div class="foot"><div class="pair"><span>Čistá mzda</span><b>${fmt(h.mesCista)}</b></div>
+      <div class="pair"><span>Náklad firmy</span><b class="cost">${fmt(h.mesNaklad)}</b></div></div></div>`;
+
+  /* oddíl B: tři orientační mzdy */
+  const cista = g => hpp(g, s).mesCista, naklad = g => hpp(g, s).mesNaklad;
+  const orientace = [
+    ["Vy si nepohoršíte", Dane.hledejHrubou(cista, a.mesCista, 100)],
+    ["Uprostřed: co vy ztratíte, to firma přidá", Dane.hledejHrubou(g => cista(g) + naklad(g), a.mesCista + honorar, 100)],
+    ["Firma nezaplatí víc", Dane.hledejHrubou(naklad, honorar + 0.001, 100) - 100]   // nejvyšší mzda, která se ještě vejde do honoráře
+  ];
+  $("orientace").innerHTML = orientace.map(([t, g]) => {
+    if (g < P.minMzda) return `<li><span><b>${t}</b><br>Vychází pod minimální mzdou ${fmt(P.minMzda)}, na plný úvazek to nejde.</span><span class="amt">–</span></li>`;
+    const x = hpp(g, s);
+    return `<li><span><b>${t}</b><br>Čistá ${fmt(x.mesCista)} (${smer(x.mesCista - a.mesCista, "víc", "míň")}), náklad firmy ${fmt(x.mesNaklad)} (${smer(x.mesNaklad - honorar, "víc", "míň")}). <button type="button" data-g="${g}">Použít tuto mzdu</button></span><span class="amt">${fmt(g)}</span></li>`;
+  }).join("");
+
+  /* oddíl C: stejný náklad firmy, část mzdy jako osvobozený příspěvek */
+  const prisp = Math.min(P.benefitPenzeMax, cislo("prispevek"));
+  const cil = h.naklad - prisp;
+  let g2 = Dane.hledejHrubou(g => Dane.zamestnanec(P, g, s).naklad, cil, 1);
+  if (Dane.zamestnanec(P, g2, s).naklad > cil) g2 -= 1;       // náklad nesmí přerůst původní
+  if (!prisp) $("penzijko").innerHTML = "<p>Zadejte příspěvek firmy a uvidíte, co vám přinese.</p>";
+  else if (g2 < P.minMzda) $("penzijko").innerHTML = `<p>Při hrubé mzdě ${fmt(hruba)} to nejde: po odečtení příspěvku by mzda klesla pod minimální ${fmt(P.minMzda)}.</p>`;
+  else {
+    const k = hpp(g2, s), zisk = k.cista + prisp - h.cista;
+    $("penzijko").innerHTML = `<p>Firma zaplatí celkem stejně, ale ${fmt(prisp)} ročně pošle místo mzdy na vaše spoření na stáří. Z příspěvku se neplatí daň ani pojistné.</p>
+    <table><thead><tr><th scope="col">Za měsíc</th><th scope="col">Jen mzda</th><th scope="col">S příspěvkem</th></tr></thead><tbody>
+      <tr><th scope="row">Hrubá mzda</th><td>${fmt(hruba)}</td><td>${fmt(g2)}</td></tr>
+      <tr><th scope="row">Čistá mzda</th><td>${fmt(h.mesCista)}</td><td>${fmt(k.mesCista)}</td></tr>
+      <tr><th scope="row">Příspěvek na stáří</th><td>${fmt(0)}</td><td>${fmt(prisp / 12)}</td></tr>
+      <tr><th scope="row">Dohromady pro vás</th><td>${fmt(h.mesCista)}</td><td class="win">${fmt((k.cista + prisp) / 12)}</td></tr>
+      <tr><th scope="row">Náklad firmy</th><td>${fmt(h.mesNaklad)}</td><td>${fmt((k.naklad + prisp) / 12)}</td></tr></tbody></table>
+    <div class="pair"><span>Rozdíl pro vás za rok</span><b>${vic(zisk)}</b></div>
+    <p class="note">Na výplatu ale dostanete o ${fmt(h.mesCista - k.mesCista)} měsíčně míň a příspěvek zůstane vázaný ve spoření na stáří. Nižší hrubá mzda znamená i nižší nemocenskou a vyměřovací základ pro důchod.</p>`;
+  }
+
+  const varovani = [];
+  if (honorar * 12 > 2000000) varovani.push("<b>Honorář přesahuje 2 mil. Kč ročně.</b> Paušální daň nelze využít a stanete se plátcem DPH. S DPH kalkulačka nepočítá.");
+  if (a.mesCista < 0) varovani.push("<b>Minimální odvody jsou vyšší než honorář.</b> Při hlavní činnosti byste na ně dopláceli ze svého.");
+  if (h.nadStropem) varovani.push(`<b>Hrubá mzda přesahuje roční strop ${fmt(P.socMax)}.</b> Z částky nad ním se sociální pojistné neplatí. Od měsíce, kdy strop překročíte, je čistá mzda vyšší. Tady vidíte průměr za celý rok.`);
+  $("upozorneni").hidden = !varovani.length;
+  $("upozorneni").innerHTML = varovani.map(x => `<p>${x}</p>`).join("");
+}
+
+$("hrubaRange").addEventListener("input", () => { $("hruba").value = $("hrubaRange").value; });
+$("hruba").addEventListener("change", () => { if (cislo("hruba") < P.minMzda) $("hruba").value = P.minMzda; });
+$("orientace").addEventListener("click", e => { const g = e.target.dataset.g; if (g) { $("hruba").value = g; render(); } });
+Stranka.start(POLE, render);
+</script>
+</body>
+</html>
