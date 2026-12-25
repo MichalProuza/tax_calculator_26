@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Přechod z autorské smlouvy na HPP · Kalkulačka 2026 a 2027</title>
-<style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style>
 <style>
 /*
 Stejný design jako hlavní kalkulačka — Zoner brand paleta (brand.zoner.com/barvy),
 typografie „papírového formuláře".
 */
 :root{
-  --paper:#E8F9FD; --surface:#FFFFFF; --ink:#141414; --ink-soft:#717171;
-  --accent:#00BFE8; --accent-ink:#3099BF; --marker:#CFEFFA;
-  --good:#6AA744; --good-tint:#EAF5DE;
-  --bad:#C0392B; --bad-tint:#FBEAE7;
-  --line:#C7CFD3;
+  color-scheme:light dark;
+  --paper:#E8F9FD; --surface:#FFFFFF; --ink:#141414; --ink-soft:#59615F;
+  --accent:#00BFE8; --accent-ink:#17688A; --marker:#CFEFFA;
+  --good:#3B7219; --good-tint:#EAF5DE;
+  --bad:#B03427; --bad-tint:#FBEAE7;
+  --line:#C7CFD3; --field:#7C878B;
   --hard-shadow:4px 4px 0 rgba(20,20,20,.18);
 }
 @media (prefers-color-scheme: dark){
@@ -24,25 +24,9 @@ typografie „papírového formuláře".
     --accent:#00BFE8; --accent-ink:#7FDFF2; --marker:#123642;
     --good:#93D072; --good-tint:#1E2A16;
     --bad:#F0907F; --bad-tint:#33201B;
-    --line:#3A3F41;
+    --line:#3A3F41; --field:#7C878B;
     --hard-shadow:4px 4px 0 rgba(0,0,0,.35);
   }
-}
-:root[data-theme="dark"]{
-  --paper:#141414; --surface:#1E2021; --ink:#F2F5F6; --ink-soft:#A6ADAF;
-  --accent:#00BFE8; --accent-ink:#7FDFF2; --marker:#123642;
-  --good:#93D072; --good-tint:#1E2A16;
-  --bad:#F0907F; --bad-tint:#33201B;
-  --line:#3A3F41;
-  --hard-shadow:4px 4px 0 rgba(0,0,0,.35);
-}
-:root[data-theme="light"]{
-  --paper:#E8F9FD; --surface:#FFFFFF; --ink:#141414; --ink-soft:#717171;
-  --accent:#00BFE8; --accent-ink:#3099BF; --marker:#CFEFFA;
-  --good:#6AA744; --good-tint:#EAF5DE;
-  --bad:#C0392B; --bad-tint:#FBEAE7;
-  --line:#C7CFD3;
-  --hard-shadow:4px 4px 0 rgba(20,20,20,.18);
 }
 *{box-sizing:border-box}
 body{
@@ -67,8 +51,9 @@ h1 .u{
   padding-bottom:.06em;
 }
 .lede{color:var(--ink-soft);margin:10px 0 0;font-style:italic}
-.grid{display:grid;grid-template-columns:395px 1fr;gap:26px;align-items:start}
-@media (max-width:880px){.grid{grid-template-columns:1fr}}
+/* minmax(0, …) brání nezalomitelným částkám roztáhnout stránku přes okraj telefonu */
+.grid{display:grid;grid-template-columns:minmax(0,395px) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 .sheet{
   background:var(--surface);border:1.5px solid var(--ink);
@@ -84,7 +69,7 @@ h1 .u{
 .fl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .hint{font-size:12.5px;color:var(--ink-soft);margin-top:5px;font-style:italic}
 input[type=number]{
-  width:100%;padding:7px 2px;border:none;border-bottom:1.5px dotted var(--line);
+  width:100%;padding:7px 2px;border:none;border-bottom:1.5px solid var(--field);
   border-radius:0;background:transparent;color:var(--ink);
   font-family:"Courier New",Courier,monospace;font-size:16px;font-weight:700;
 }
@@ -96,24 +81,26 @@ input[type=number]:focus{border-bottom-style:solid;border-bottom-color:var(--acc
 input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
 .range-val{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:21px}
 .range-alt{font-family:"Courier New",Courier,monospace;font-size:12.5px;color:var(--ink-soft);margin:2px 0 6px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .assump{
   font-size:12px;color:var(--ink-soft);border-top:1.5px solid var(--ink);
   padding-top:11px;margin-top:2px;font-style:italic;
 }
 
-.mode-toggle{display:flex;width:max-content;border:1.5px solid var(--line);margin-bottom:12px}
+.mode-toggle{display:flex;width:max-content;max-width:100%;border:1.5px solid var(--field);margin-bottom:12px}
 .mode-toggle label{
   position:relative;font-family:"Courier New",Courier,monospace;font-size:12.5px;
   letter-spacing:.08em;text-transform:uppercase;padding:6px 15px;cursor:pointer;
   color:var(--ink-soft);
 }
-.mode-toggle label:first-child{border-right:1.5px dotted var(--line)}
+.mode-toggle label+label{border-left:1.5px dotted var(--field)}
+.mode-toggle label:has(:focus-visible){outline:2.5px solid var(--accent-ink);outline-offset:2px;z-index:1}
 .mode-toggle label:has(input:checked){background:var(--marker);color:var(--ink);font-weight:700}
-.mode-toggle input{position:absolute;opacity:0;pointer-events:none}
+.mode-toggle input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .mode-toggle input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
 
 /* výsledky */
-.results{display:flex;flex-direction:column;gap:20px}
+.results{display:flex;flex-direction:column;gap:20px;min-width:0}
 .verdict{
   border:1.5px solid var(--ink);border-radius:2px;background:var(--surface);
   padding:18px 20px;box-shadow:var(--hard-shadow);
@@ -175,15 +162,17 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
 .penz-body table{width:100%;border-collapse:collapse;font-size:14px}
 .penz-body td{padding:6px 0;border-bottom:1px dotted var(--line)}
 .penz-body tr:last-child td{border-bottom:none}
-.penz-body td:last-child{text-align:right;font-family:"Courier New",Courier,monospace;font-weight:700;white-space:nowrap}
+.penz-body td:last-child{text-align:right;font-family:"Courier New",Courier,monospace;font-weight:700}
 .penz-body td .was{font-family:"Courier New",Courier,monospace;font-weight:400;font-size:12px;color:var(--ink-soft)}
 .penz-body .gain-line{
   display:flex;justify-content:space-between;gap:10px;font-weight:700;
   margin-top:10px;padding-top:10px;border-top:1.5px solid var(--ink);
 }
-.penz-body .gain-line b{font-family:"Courier New",Courier,monospace;white-space:nowrap;color:var(--good)}
+.penz-body .gain-line b{font-family:"Courier New",Courier,monospace;text-align:right;color:var(--good)}
 .penz-body .note{font-size:12.5px;color:var(--ink-soft);font-style:italic;margin:10px 0 0}
 
+.btn{background:var(--accent);color:#141414;border:1.5px solid #141414;border-radius:2px;padding:9px 16px;font:700 14px Georgia,serif;cursor:pointer;box-shadow:2px 2px 0 #141414}
+.notice p{margin:0}.notice p+p{margin-top:8px}
 .notice{
   border:1.5px solid var(--ink);border-radius:2px;background:var(--marker);
   padding:14px 18px;font-size:14px;transform:rotate(.4deg);box-shadow:var(--hard-shadow);
@@ -192,61 +181,90 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
 
 footer{margin-top:36px;font-size:12px;color:var(--ink-soft);line-height:1.75;border-top:1.5px dotted var(--line);padding-top:14px}
 footer a{color:var(--accent-ink)}
+input.big{font-size:21px}
+.unit{display:flex;align-items:baseline;gap:8px}
+.unit span{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:14px;white-space:nowrap;color:var(--ink-soft)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset.stack{display:flex;flex-direction:column;gap:14px;border-top:1.5px dotted var(--line);padding-top:16px}
+legend{padding:0}
+.two-col{align-items:end}
+.two-col>div{min-width:0}
+.check-line .hint{display:block;margin-top:1px}
+.check-line input{flex:none}
+[hidden]{display:none!important}
+@media (max-width:560px){
+  .wrap{padding:24px 14px 48px}
+  td,.amt{overflow-wrap:anywhere}
+  .form-body{padding:16px 14px}
+}
 </style>
 </head>
 <body>
 
 <div class="wrap">
 <header class="top">
-  <div class="eyebrow">Tiskopis č. 2 / prototyp · sezóna <b id="yearLbl">2026</b> · <a href="../">← zpět na kalkulačku OSVČ</a> · <a href="../2027/prechod-autor-hpp/">nová verze pro rok 2027 →</a></div>
+  <div class="eyebrow">Tiskopis č. 2 / prototyp · rok <b id="yearLbl">2026</b> · <a href="../">← zpět na kalkulačku OSVČ</a> · <a href="../2027/prechod-autor-hpp/">podrobně jen rok 2027 →</a></div>
   <h1>Z autorské smlouvy <span class="u">na HPP</span></h1>
-  <p class="lede">Zadejte současnou měsíční autorskou odměnu, zvolte její zdanění — paušální daň v I. pásmu, nebo výdajový paušál 40 % — a posuvníkem hledejte hrubou mzdu na HPP. Uvidíte, o kolik klesne váš čistý příjem a o kolik vzroste celkový náklad firmy oproti honoráři. Volitelně i s daňovým zvýhodněním na děti, jinak jen se základní slevou na poplatníka.</p>
+  <p class="lede">Zadejte současnou měsíční autorskou odměnu, zvolte její zdanění — paušální daň, nebo výdajový paušál 40 % — a posuvníkem hledejte hrubou mzdu na HPP. Uvidíte, jak se změní váš čistý příjem a celkový náklad firmy oproti honoráři. Volitelně i s daňovým zvýhodněním na děti, jinak jen se základní slevou na poplatníka.</p>
 </header>
 
 <div class="grid">
   <!-- ================= FORM ================= -->
-  <section class="sheet" aria-label="Vstupní údaje">
+  <form class="sheet" id="form" aria-label="Vstupní údaje">
     <h2><span class="no">odd. A</span>Vstupy</h2>
     <div class="form-body">
-      <div>
-        <div class="fl" id="yearFl">Zdaňovací období</div>
-        <div class="mode-toggle" role="radiogroup" aria-labelledby="yearFl" style="margin-bottom:0">
-          <label><input type="radio" name="taxYear" value="2026" checked><span>2026</span></label>
-          <label><input type="radio" name="taxYear" value="2027"><span>2027</span></label>
+      <fieldset>
+        <legend class="fl">Zdaňovací období</legend>
+        <div class="mode-toggle" style="margin-bottom:0">
+          <label><input type="radio" name="rok" value="2026" checked>2026</label>
+          <label><input type="radio" name="rok" value="2027">2027</label>
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="fl">Zdanění honoráře</legend>
+        <div class="mode-toggle" style="margin-bottom:0">
+          <label><input type="radio" name="rezim" value="pausal" checked>Paušální daň</label>
+          <label><input type="radio" name="rezim" value="vp">Paušál 40 %</label>
+        </div>
+        <div class="hint" id="rezimHint"></div>
+      </fieldset>
+
+      <div>
+        <label class="fl" for="honorar">Současná autorská odměna / měsíc</label>
+        <input type="number" class="big" id="honorar" min="0" step="any" inputmode="numeric" value="60000">
+        <div class="hint" id="honorarHint"></div>
       </div>
 
       <div>
-        <div class="mode-toggle" role="radiogroup" aria-label="Zdanění honoráře">
-          <label><input type="radio" name="taxMode" value="pausal" checked><span>Paušální daň I.</span></label>
-          <label><input type="radio" name="taxMode" value="vp40"><span>Výd. paušál 40 %</span></label>
-        </div>
-        <label class="fl" for="fee">Současná autorská odměna / měsíc</label>
-        <input type="number" id="fee" min="0" step="1000" value="60000">
-        <div class="hint" id="feeHint"></div>
-      </div>
-
-      <div>
-        <label class="fl" for="children">Počet dětí</label>
-        <input type="number" id="children" min="0" max="8" step="1" value="0">
+        <label class="fl" for="deti">Počet dětí</label>
+        <input type="number" id="deti" min="0" max="12" step="1" inputmode="numeric" value="0">
         <div class="hint">Zvýhodnění 15 204 / 22 320 / 27 840 Kč ročně (1., 2., 3.+ dítě) uplatníte na HPP i u výdajového paušálu — v paušálním režimu ho uplatnit nelze.</div>
       </div>
 
+      <div id="jen2027" hidden>
+        <div class="two-col">
+          <div><label class="fl" for="skolkaDeti">Dětí ve školce</label><input type="number" id="skolkaDeti" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
+          <div><label class="fl" for="skolkovne">Školkovné / rok</label><input type="number" id="skolkovne" min="0" step="any" inputmode="numeric" value="0"></div>
+        </div>
+        <div class="hint">Nová sleva od roku 2027: skutečné výdaje, nejvýš 24 900 Kč na dítě. V paušálním režimu ji uplatnit nelze.</div>
+      </div>
+
       <div>
-        <label class="fl" for="gross">Hrubá mzda na HPP</label>
-        <div class="range-val" id="grossVal">45 000 Kč / měsíc</div>
-        <div class="range-alt" id="grossAlt">= 540 000 Kč / rok</div>
-        <input type="range" id="gross" min="22400" max="250000" step="100" value="45000" aria-label="Hrubá mzda na HPP">
-        <div class="hint" id="grossHint"></div>
+        <label class="fl" for="hruba">Hrubá mzda na HPP / měsíc</label>
+        <input type="number" class="big" id="hruba" min="22400" step="any" inputmode="numeric" value="45000">
+        <input type="range" id="hrubaRange" min="22400" max="250000" step="100" value="45000" aria-label="Hrubá mzda na HPP, posuvník">
+        <div class="range-alt" id="hrubaAlt"></div>
+        <div class="hint" id="hrubaHint"></div>
       </div>
 
       <div class="assump" id="assump"></div>
     </div>
-  </section>
+  </form>
 
   <!-- ================= RESULTS ================= -->
-  <section class="results" aria-live="polite">
-    <div class="verdict" id="verdict"></div>
+  <section class="results" aria-label="Výsledky">
+    <div class="verdict" id="verdict" aria-live="polite"></div>
 
     <div class="card-row" id="cards"></div>
 
@@ -260,134 +278,45 @@ footer a{color:var(--accent-ink)}
       <div class="penz-body" id="penzBody"></div>
     </div>
 
-    <div class="notice" id="pasmoNotice" hidden>
-      <b>Pozor:</b> při odměně nad <b>83 333 Kč / měs.</b> (1 mil. Kč ročně) už autor s výdajovým paušálem 40 % do I. pásma paušální daně nespadá — srovnání se současným stavem by vycházelo z vyšší paušální platby.
+    <div class="notice" id="upozorneni" hidden></div>
+
+    <div>
+      <button class="btn" type="button" id="odkaz">Zkopírovat odkaz s výpočtem</button>
+      <div class="hint" id="stav" role="status"></div>
     </div>
 
     <footer>
-      Prototyp — orientační výpočet, nejde o daňové poradenství. Zjednodušení: honorář zdaněný paušální daní předpokládá aktivní paušální režim OSVČ (hlavní činnost, neplátce DPH, jediný druh příjmů); daňový bonus na děti se u výdajového paušálu vyplácí jen při ročních příjmech aspoň ve výši šestinásobku minimální mzdy (na HPP je měsíční podmínka poloviny minimální mzdy splněna vždy); sociální pojistné na HPP počítáme jen do maximálního vyměřovacího základu (48násobek průměrné mzdy ročně, rozloženo rovnoměrně do měsíců); nezohledňuje benefity, stravenky, placenou dovolenou a nemocenskou na HPP — reálná hodnota HPP je tedy o něco vyšší, než ukazuje samotná čistá mzda.<br>
+      Orientační výpočet, nejde o daňové poradenství. Zjednodušení: hlavní činnost po celý rok, neplátce DPH, jediný druh příjmů, honorář po všech 12 měsíců; daňový bonus na děti se u výdajového paušálu vyplácí jen při ročních příjmech aspoň ve výši šestinásobku minimální mzdy; částky na HPP jsou měsíční průměr po ročním zúčtování; sociální pojistné se platí jen do maximálního vyměřovacího základu (48násobek průměrné mzdy ročně). Nezohledňuje benefity, stravenky, placenou dovolenou a nemocenskou na HPP — reálná hodnota HPP je tedy o něco vyšší, než ukazuje samotná čistá mzda.<br>
       <span id="footParams"></span> Zdroje:
       <a href="https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/poplatnikum-v-prvnim-pasmu-pausalniho-rezimu-snizeni-zalohy">Finanční správa (záloha 2026)</a> ·
       <a href="https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/minimalni-zalohy-na-socialni-odvody-osvc-pro-rok-2-64112">MF ČR (zálohy 2026)</a> ·
-      <a href="https://www.investujeme.cz/clanky/dane-v-roce-2027-zivnostnikum-vzrostou-zalohy-posune-se-hranice-vyssiho-zdaneni/">Investujeme.cz (parametry 2027)</a> ·
-      <a href="https://www.pocitamzdy.cz/zmeny27.html">PočítáMzdy.cz (mzdy 2027)</a>
+      <a href="https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off">Finanční správa (zálohy 2027)</a> ·
+      <a href="https://www.cssz.gov.cz/-/prehled-nejdulezitejsich-udaju-pro-socialni-zabezpeceni-v-roce-2027">ČSSZ (údaje 2027)</a> ·
+      <a href="https://www.zakonyprolidi.cz/cs/2026-180">zákon č. 180/2026 Sb. (školkovné)</a>
     </footer>
   </section>
 </div>
 </div>
 
+<script src="../2027/dane2027.js"></script>
+<script src="../2027/spolecne.js"></script>
 <script>
 "use strict";
-/* ---------- parametry podle zdaňovacího období ----------
-   2026: po novele účinné zpětně od ledna (min. vyměřovací základ OSVČ 35 % průměrné mzdy)
-   2027: průměrná mzda dle nařízení vlády č. 177/2026 Sb., minimální mzda 24 900 Kč;
-         slevy, zvýhodnění na děti a sazby se proti 2026 nemění */
-const YEARS = {
-  2026: { avgWage: 48967, minWage: 22400, pausalI: 9162 },
-  2027: { avgWage: 51663, minWage: 24900, pausalI: 9662 }
-};
-
-function buildParams(year) {
-  const y = YEARS[year];
-  const socMinBase = Math.ceil(y.avgWage * .35);    // měsíční min. vyměřovací základ, hlavní činnost
-  const zdrMinBase = y.avgWage / 2;
-  return {
-    year, avgWage: y.avgWage, minWage: y.minWage,
-    taxLow: .15, taxHigh: .23,
-    taxThresholdMonth: 3 * y.avgWage,   // měsíční hranice 23% sazby (záloha)
-    taxThresholdYear: 36 * y.avgWage,   // roční hranice 23% sazby (OSVČ)
-    slevaMonth: 2570,                   // sleva na poplatníka 30 840 / 12
-    slevaYear: 30840,
-    pausalI: y.pausalI,                 // paušální daň I. pásmo, měsíčně
-    childCredits: [15204, 22320, 27840],   // zvýhodnění ročně: 1., 2., 3.+ dítě
-    bonusMinIncome: 6 * y.minWage,      // min. roční příjem pro výplatu daňového bonusu
-    socRate: .292, socShare: .55,
-    socMinYear: socMinBase * 12,
-    socMaxYear: 48 * y.avgWage,         // max. vyměřovací základ (OSVČ i zaměstnanec)
-    socMinAdvance: Math.ceil(socMinBase * .292),
-    zdrRate: .135, zdrShare: .5,
-    zdrMinYear: zdrMinBase * 12,
-    zdrMinAdvance: Math.ceil(zdrMinBase * .135)
-  };
-}
-let P = buildParams(2026);
-
-const EMP = {
-  socEmp: .071, zdrEmp: .045,       // zaměstnanec
-  socEmployer: .248, zdrEmployer: .09
-};
-
-/* náklad zaměstnavatele: hrubá + 24,8 % sociální (jen do max. vyměřovacího základu,
-   roční strop rozložen do měsíců) + 9 % zdravotní */
-function employerCost(gross) {
-  return gross + Math.min(gross, P.socMaxYear / 12) * EMP.socEmployer + gross * EMP.zdrEmployer;
-}
-
-/* inverze rostoucí funkce binárním půlením */
-function solve(fn, target) {
-  let lo = 0, hi = 3000000;
-  for (let i = 0; i < 50; i++) {
-    const mid = (lo + hi) / 2;
-    if (fn(mid) < target) lo = mid; else hi = mid;
-  }
-  return hi;
-}
-
+/* Výpočty jsou v 2027/dane2027.js, společném pro všechny stránky a oba roky. */
+const { $, fmt, cislo, volba } = Stranka;
+const RIM = ["", "I.", "II.", "III."];
+const POLE = { volby: ["rok", "rezim"], cisla: ["honorar", "deti", "skolkaDeti", "skolkovne", "hruba"], ano: [] };
 const PENZ_YEAR = 50000;                 // osvobozený příspěvek zaměstnavatele na penzijko / DIP, ročně
-const PENZ_MONTH = PENZ_YEAR / 12;       // 4 166,67 Kč
+const mesicne = (P, i) => P.pausal[i].dan + P.pausal[i].soc + P.pausal[i].zdr;
 
-const fmt = n => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 }).format(Math.round(n)) + " Kč";
-
-/* daňové zvýhodnění na děti, ročně (1., 2., 3.+) */
-function childCreditYear(n) {
-  let s = 0;
-  for (let i = 0; i < n; i++) s += P.childCredits[Math.min(i, 2)];
-  return s;
+function paramsLine(P) {
+  return `Parametry ${P.rok}: paušální daň ${[1, 2, 3].map(i => fmt(mesicne(P, i))).join(" / ")} měsíčně · min. zálohy OSVČ ${fmt(P.socMinZaloha)} soc. + ${fmt(P.zdrMinZaloha)} zdr. · minimální mzda ${fmt(P.minMzda)} / měs. · sleva na poplatníka ${fmt(P.slevaPoplatnik)} / rok · průměrná mzda ${fmt(P.prumernaMzda)} · daň zaměstnance 15 % do ${fmt(P.hranice23 / 12)} / měs., 23 % nad · max. vyměřovací základ sociálního pojištění ${fmt(P.socMax)} / rok.`;
 }
 
-/* ---------- měsíční mzdové kalkulace HPP (základní sleva + zvýhodnění na děti) ---------- */
-function hppMonth(gross, kids) {
-  const soc = Math.round(Math.min(gross, P.socMaxYear / 12) * EMP.socEmp);
-  const zdr = Math.round(gross * EMP.zdrEmp);
-  const base = Math.ceil(gross / 100) * 100;                   // základ zaokrouhlený na stovky nahoru
-  let tax = base <= P.taxThresholdMonth
-    ? base * P.taxLow
-    : P.taxThresholdMonth * P.taxLow + (base - P.taxThresholdMonth) * P.taxHigh;
-  tax = Math.max(0, Math.ceil(tax - 1e-6) - P.slevaMonth) - childCreditYear(kids) / 12;   // záporná = daňový bonus
-  return {
-    gross, soc, zdr, tax,
-    net: gross - soc - zdr - tax,
-    employer: Math.round(employerCost(gross))
-  };
-}
-
-/* hrubá mzda pro cílovou čistou (čistá roste monotónně) */
-function grossForNet(targetNet, kids) {
-  return solve(g => hppMonth(g, kids).net, targetNet);
-}
-
-/* hrubá mzda, při níž pokles čisté = nárůst nákladu firmy:
-   authorNet − net(g) = employer(g) − authorCost
-   ⇔ net(g) + employer(g) = authorNet + authorCost (levá strana roste monotónně) */
-function grossForFairSplit(authorNet, authorCost, kids) {
-  return solve(g => { const h = hppMonth(g, kids); return h.net + h.employer; }, authorNet + authorCost);
-}
-
-/* ---------- OSVČ s výdajovým paušálem 40 % (roční výpočet, základní sleva + zvýhodnění na děti) ---------- */
-function vp40Year(incomeYear, kids) {
-  const expenses = Math.min(incomeYear * .4, 2000000 * .4);   // strop paušálních výdajů 800 000 Kč
-  const profit = Math.max(0, incomeYear - expenses);
-  const base = Math.floor(profit / 100) * 100;
-  let tax = base <= P.taxThresholdYear
-    ? base * P.taxLow
-    : P.taxThresholdYear * P.taxLow + (base - P.taxThresholdYear) * P.taxHigh;
-  tax = Math.max(0, Math.ceil(tax - 1e-6) - P.slevaYear) - childCreditYear(kids);   // záporná = daňový bonus
-  if (tax < 0 && incomeYear < P.bonusMinIncome) tax = 0;   // bonus jen při příjmech ≥ 6× minimální mzda
-  const socBase = Math.min(Math.max(profit * P.socShare, P.socMinYear), P.socMaxYear);
-  const soc = Math.ceil(socBase * P.socRate);
-  const zdrBase = Math.max(profit * P.zdrShare, P.zdrMinYear);
-  const zdr = Math.ceil(zdrBase * P.zdrRate);
-  return { tax, soc, zdr, total: tax + soc + zdr };
+/* roční výpočet HPP převedený na měsíční průměr */
+function hppMonth(P, gross, s) {
+  const z = Dane.zamestnanec(P, gross, s);
+  return { gross, soc: z.soc / 12, zdr: z.zdr / 12, tax: z.dan / 12, net: z.cista / 12, employer: z.naklad / 12, nadStropem: z.nadStropem };
 }
 
 /* řádek daně: záporná hodnota = daňový bonus (vyplácí se) */
@@ -397,70 +326,33 @@ function taxRow(taxMonth) {
     : `<tr><td>Daň z příjmů</td><td>−${fmt(taxMonth)}</td></tr>`;
 }
 
-/* dnešní stav podle zvoleného zdanění honoráře */
-function authorCalc(fee, mode, kids) {
-  if (mode === "pausal") {
+/* dnešní stav; pásmo paušální daně se řídí ročním honorářem, nad 2 mil. Kč zbývá výdajový paušál */
+function authorCalc(P, fee, mode, s) {
+  const rok = Math.round(fee * 12);
+  const pd = mode === "pausal" ? Dane.pausalniDan(P, rok, .4, false) : null;
+  if (pd) {
+    const deti = Dane.zvyhodneniDeti(P, Dane.situace(s).deti);
     return {
-      net: fee - P.pausalI,
-      sub: "OSVČ v paušálním režimu, I. pásmo — jediná měsíční platba, žádné přiznání",
+      pasmo: pd.pasmo, net: fee - pd.mesicne,
+      sub: `OSVČ v paušálním režimu, ${RIM[pd.pasmo]} pásmo — jediná měsíční platba, žádné přiznání`,
+      hint: `Podle ročního honoráře spadáte do ${RIM[pd.pasmo]} pásma, záloha ${fmt(pd.mesicne)} měsíčně.`,
       rows: `<tr><td>Fakturovaná odměna</td><td>${fmt(fee)}</td></tr>
-        <tr><td>Paušální daň (I. pásmo)</td><td>−${fmt(P.pausalI)}</td></tr>`,
-      note: kids > 0 ? `V paušálním režimu nelze uplatnit zvýhodnění na děti — přicházíte o ${fmt(childCreditYear(kids) / 12)} / měs. (${fmt(childCreditYear(kids))} / rok), o které je HPP naopak výhodnější.` : ""
+        <tr><td>Paušální daň (${RIM[pd.pasmo]} pásmo)</td><td>−${fmt(pd.mesicne)}</td></tr>`,
+      note: deti ? `V paušálním režimu nelze uplatnit zvýhodnění na děti (${fmt(deti / 12)} / měs., ${fmt(deti)} / rok). Na HPP ano.` : ""
     };
   }
-  const y = vp40Year(fee * 12, kids);
+  const y = Dane.osvc(P, rok, Dane.pausalniVydaje(P, rok, .4), s);
   return {
-    net: fee - y.total / 12,
+    pasmo: 0, net: (rok - y.celkem) / 12,
     sub: "OSVČ s výdajovým paušálem 40 % — daňové přiznání a přehledy, hodnoty = roční odvody / 12",
+    hint: mode === "pausal" ? "Nad 2 mil. Kč ročně paušální daň využít nelze, počítáme proto výdajový paušál 40 %."
+      : "Daň a pojistné počítáme ročně z příjmů snížených o 40 % (nejvýš o 800 000 Kč).",
     rows: `<tr><td>Fakturovaná odměna</td><td>${fmt(fee)}</td></tr>
-      ${taxRow(y.tax / 12)}
+      ${taxRow(y.dan / 12)}
       <tr><td>Sociální poj.</td><td>−${fmt(y.soc / 12)}</td></tr>
       <tr><td>Zdravotní poj.</td><td>−${fmt(y.zdr / 12)}</td></tr>`,
     note: ""
   };
-}
-
-function feeHint(mode) {
-  return mode === "pausal"
-    ? `Fakturovaná (hrubá) částka honoráře. Paušální daň I. pásma z ní ukrajuje pevných ${fmt(P.pausalI)} měsíčně.`
-    : "Fakturovaná (hrubá) částka honoráře. Daň a pojistné počítáme ročně z 60 % příjmů (výdajový paušál 40 %) a přepočítáváme na měsíc.";
-}
-
-function assumpText() {
-  return `Předpoklady (${P.year}): zdanění honoráře volitelně — paušální daň v I. pásmu (${fmt(P.pausalI)} / měs.${P.year === 2026 ? " po červencové novele" : ", částka dopočtená ze zákona — ověřte na webu Finanční správy"}, příjmy do 1 mil. Kč ročně), nebo výdajový paušál 40 % (daň 15 / 23 % po základní slevě, pojistné z min. vyměřovacích základů — zálohy nejméně ${fmt(P.socMinAdvance)} soc. + ${fmt(P.zdrMinAdvance)} zdr.). Daňové zvýhodnění na děti se uplatní na HPP i u výdajového paušálu (včetně daňového bonusu), v paušálním režimu nikoliv; jinak pouze základní sleva na poplatníka, bez dalších slev a odpočtů. Zaměstnanec: 7,1 % sociální + 4,5 % zdravotní. Zaměstnavatel: 24,8 % + 9 % (celkem 33,8 %). Náklad firmy na honorář = samotná fakturovaná částka.`;
-}
-
-function paramsLine() {
-  return `Parametry ${P.year}: paušální daň I. pásmo ${fmt(P.pausalI)} / měs. · min. zálohy OSVČ ${fmt(P.socMinAdvance)} soc. + ${fmt(P.zdrMinAdvance)} zdr. · minimální mzda ${fmt(P.minWage)} / měs. · sleva na poplatníka ${fmt(P.slevaYear)} / rok · průměrná mzda ${fmt(P.avgWage)} · záloha na daň zaměstnance 15 % do ${fmt(P.taxThresholdMonth)} / měs., 23 % nad · max. vyměřovací základ sociálního pojištění ${fmt(P.socMaxYear)} / rok.`;
-}
-
-function setYear(year) {
-  if (!YEARS[year]) return;
-  P = buildParams(+year);
-  const s = $("gross");
-  s.min = P.minWage;                       // plný úvazek nesmí pod minimální mzdu
-  if (+s.value < P.minWage) s.value = P.minWage;
-  render();
-}
-
-const $ = id => document.getElementById(id);
-
-function readFee() {
-  return Math.max(0, +$("fee").value || 0);
-}
-
-function readTaxMode() {
-  return document.querySelector('input[name="taxMode"]:checked').value;
-}
-
-function readKids() {
-  return Math.max(0, Math.min(8, Math.round(+$("children").value || 0)));
-}
-
-function setGross(v) {
-  const s = $("gross");
-  s.value = Math.min(+s.max, Math.max(+s.min, Math.round(v / +s.step) * +s.step));
-  render();
 }
 
 function deltaBlock(label, value, sub, cls) {
@@ -471,27 +363,32 @@ function deltaBlock(label, value, sub, cls) {
   </div>`;
 }
 
+/* „o 4 000 Kč víc", „o 4 000 Kč míň", nebo „prakticky stejně" (pod 100 Kč jde jen o zaokrouhlení) */
+const oproti = d => Math.abs(d) < 100 ? "prakticky stejně jako dnes" : `o ${fmt(Math.abs(d))} ${d > 0 ? "víc" : "míň"} než dnes`;
+
 function render() {
-  const fee = readFee();
-  const gross = +$("gross").value;
-  const taxMode = readTaxMode();
-  const kids = readKids();
+  const P = Dane.parametry(+volba("rok"));
+  const fee = cislo("honorar"), mode = volba("rezim");
+  const s = { deti: cislo("deti") };
+  if (P.noveSlevy) Object.assign(s, { skolkaDeti: cislo("skolkaDeti"), skolkovne: cislo("skolkovne") });
+  const kids = Dane.situace(s).deti;
 
-  $("grossVal").textContent = fmt(gross) + " / měsíc";
-  $("grossAlt").textContent = "= " + fmt(gross * 12) + " / rok";
-  $("feeHint").textContent = feeHint(taxMode);
-  $("yearLbl").textContent = P.year;
-  $("grossHint").textContent = `Minimum posuvníku = minimální mzda ${fmt(P.minWage)} (plný úvazek nesmí být níž).`;
-  $("assump").textContent = assumpText();
-  $("footParams").textContent = paramsLine();
+  $("hruba").min = $("hrubaRange").min = P.minMzda;          // plný úvazek nesmí pod minimální mzdu
+  const gross = Math.max(P.minMzda, cislo("hruba"));
+  $("hrubaRange").value = gross;
 
-  /* dnes: autorský honorář podle zvoleného zdanění */
-  const a = authorCalc(fee, taxMode, kids);
-  const authorNet = a.net;                // čistý příjem autora
-  const authorCost = fee;                 // celkový náklad firmy
+  const a = authorCalc(P, fee, mode, s);
+  const h = hppMonth(P, gross, s);
+  const authorNet = a.net, authorCost = fee;
 
-  /* nově: HPP */
-  const h = hppMonth(gross, kids);
+  $("yearLbl").textContent = P.rok;
+  $("jen2027").hidden = !P.noveSlevy;
+  $("hrubaAlt").textContent = "= " + fmt(gross * 12) + " / rok";
+  $("hrubaHint").textContent = `${cislo("hruba") < P.minMzda ? "Počítáme s minimální mzdou" : "Nejméně minimální mzda"} ${fmt(P.minMzda)} (plný úvazek nesmí být níž).`;
+  $("honorarHint").textContent = `Fakturovaná (hrubá) částka, = ${fmt(fee * 12)} / rok.`;
+  $("rezimHint").textContent = a.hint;
+  $("assump").textContent = `Předpoklady (${P.rok}): honorář zdaněný paušální daní v pásmu podle ročního příjmu, nebo výdajovým paušálem 40 %. Zvýhodnění na děti${P.noveSlevy ? " a školkovné" : ""} se uplatní na HPP i u výdajového paušálu, v paušálním režimu nikoliv; jinak pouze základní sleva na poplatníka. Zaměstnanec: 7,1 % sociální + 4,5 % zdravotní. Zaměstnavatel: 24,8 % + 9 % (celkem 33,8 %). Náklad firmy na honorář = samotná fakturovaná částka.`;
+  $("footParams").textContent = paramsLine(P);
 
   const dNet = h.net - authorNet;         // záporné = čistá klesne
   const dCost = h.employer - authorCost;  // kladné = firma platí víc
@@ -499,16 +396,10 @@ function render() {
   /* rozdíly pod 100 Kč vznikají jen zaokrouhlením hrubé na stovky — hlásíme shodu */
   const netTxt = Math.abs(dNet) < 100
     ? deltaBlock("Vaše čistá zůstane prakticky stejná", "±0 Kč", `${fmt(h.net)} místo ${fmt(authorNet)} měsíčně`, "ok")
-    : dNet < 0
-      ? deltaBlock("Vaše čistá klesne o", fmt(-dNet), `měsíčně · ${fmt(-dNet * 12)} ročně (${fmt(h.net)} místo ${fmt(authorNet)})`, "down")
-      : deltaBlock("Vaše čistá vzroste o", fmt(dNet), `měsíčně · ${fmt(dNet * 12)} ročně (${fmt(h.net)} místo ${fmt(authorNet)})`, "ok");
-
+    : deltaBlock(`Vaše čistá ${dNet < 0 ? "klesne" : "vzroste"} o`, fmt(Math.abs(dNet)), `měsíčně · ${fmt(Math.abs(dNet) * 12)} ročně (${fmt(h.net)} místo ${fmt(authorNet)})`, dNet < 0 ? "down" : "ok");
   const costTxt = Math.abs(dCost) < 100
     ? deltaBlock("Náklad firmy zůstane prakticky stejný", "±0 Kč", `${fmt(h.employer)} místo ${fmt(authorCost)} měsíčně`, "ok")
-    : dCost > 0
-      ? deltaBlock("Náklad firmy vzroste o", fmt(dCost), `měsíčně · ${fmt(dCost * 12)} ročně (${fmt(h.employer)} místo ${fmt(authorCost)})`, "up")
-      : deltaBlock("Náklad firmy klesne o", fmt(-dCost), `měsíčně · ${fmt(-dCost * 12)} ročně (${fmt(h.employer)} místo ${fmt(authorCost)})`, "ok");
-
+    : deltaBlock(`Náklad firmy ${dCost > 0 ? "vzroste" : "klesne"} o`, fmt(Math.abs(dCost)), `měsíčně · ${fmt(Math.abs(dCost) * 12)} ročně (${fmt(h.employer)} místo ${fmt(authorCost)})`, dCost > 0 ? "up" : "ok");
   $("verdict").innerHTML = netTxt + costTxt;
 
   $("cards").innerHTML = `
@@ -516,9 +407,7 @@ function render() {
       <div class="badge">Dnes</div>
       <h3>Autorský honorář</h3>
       <div class="sub">${a.sub}</div>
-      <table>
-        ${a.rows}
-      </table>
+      <table>${a.rows}</table>
       <div class="net"><span>Čistý příjem</span><b>${fmt(authorNet)}</b></div>
       <div class="cost"><span>Celkový náklad firmy</span><b>${fmt(authorCost)}</b></div>
       ${a.note ? `<div class="hint">${a.note}</div>` : ""}
@@ -537,59 +426,50 @@ function render() {
     </div>`;
 
   /* orientační body: stejná čistá / férový střed / stejný náklad firmy */
-  const gSameNet = Math.round(grossForNet(authorNet, kids) / 100) * 100;
-  const gSameCost = Math.round(solve(employerCost, authorCost) / 100) * 100;
-  const gFair = Math.round(grossForFairSplit(authorNet, authorCost, kids) / 100) * 100;
-  const sameNetH = hppMonth(Math.max(gSameNet, 0), kids);
-  const sameCostH = hppMonth(Math.max(gSameCost, 0), kids);
-  const fairH = hppMonth(Math.max(gFair, 0), kids);
-  const fairShare = Math.round(((authorNet - fairH.net) + (fairH.employer - authorCost)) / 2);
+  const net = g => hppMonth(P, g, s).net, cost = g => hppMonth(P, g, s).employer;
+  const bench = [
+    [`Stejná čistá jako dnes (${fmt(authorNet)})`, Dane.hledejHrubou(net, authorNet, 100)],
+    ["Střed — vaše čistá klesne o tolik, o kolik náklad firmy vzroste", Dane.hledejHrubou(g => net(g) + cost(g), authorNet + authorCost, 100)],
+    [`Stejný náklad firmy jako dnes (${fmt(authorCost)})`, Dane.hledejHrubou(cost, authorCost + 0.001, 100) - 100]
+  ];
+  $("benchList").innerHTML = bench.map(([t, g]) => {
+    if (g < P.minMzda) return `<li><span>${t}: vychází pod minimální mzdou ${fmt(P.minMzda)}, na plný úvazek to nejde.</span><span class="amt">—</span></li>`;
+    const x = hppMonth(P, g, s);
+    return `<li><span>${t}: čistá ${fmt(x.net)} (${oproti(x.net - authorNet)}), náklad firmy ${fmt(x.employer)} (${oproti(x.employer - authorCost)})<button type="button" class="jump" data-g="${g}">→ nastavit posuvník</button></span><span class="amt">${fmt(g)}</span></li>`;
+  }).join("");
 
-  const bench = [];
-  bench.push([`Stejná čistá jako dnes (${fmt(authorNet)}) — potřebná hrubá; náklad firmy pak ${fmt(sameNetH.employer)}, tedy o ${fmt(sameNetH.employer - authorCost)} víc`,
-    fmt(gSameNet), gSameNet]);
-  bench.push([`Střed — vaše čistá klesne přesně o tolik, o kolik náklad firmy vzroste (obě strany nesou ≈ ${fmt(fairShare)} / měs.); čistá pak ${fmt(fairH.net)}, náklad firmy ${fmt(fairH.employer)}`,
-    fmt(gFair), gFair]);
-  bench.push([`Stejný náklad firmy jako dnes (${fmt(authorCost)}) — odpovídající hrubá; čistá pak ${fmt(sameCostH.net)}, tedy o ${fmt(authorNet - sameCostH.net)} míň než dnes`,
-    fmt(gSameCost), gSameCost]);
-
-  $("benchList").innerHTML = bench.map(([t, a, g], i) =>
-    `<li><span>${t}<button class="jump" data-g="${g}">→ nastavit posuvník</button></span><span class="amt">${a}</span></li>`).join("");
-  document.querySelectorAll("#benchList .jump").forEach(b =>
-    b.addEventListener("click", () => setGross(+b.dataset.g)));
-
-  /* odd. C: stejný náklad firmy, ale 50 000 Kč / rok jde do penzijka —
-     hrubá se sníží tak, aby náklad na mzdu + příspěvek = původní náklad;
-     příspěvek je do 50 000 Kč / rok osvobozen od daně i pojistného */
-  let gPenz = Math.floor(solve(employerCost, employerCost(gross) - PENZ_MONTH));
-  const penzClamped = gPenz < P.minWage;
-  if (penzClamped) gPenz = P.minWage;
-  const hp = hppMonth(gPenz, kids);
-  const penzCost = hp.employer + Math.round(PENZ_MONTH);
-  const valueMonth = hp.net + PENZ_MONTH;
-  const gainMonth = valueMonth - h.net;
-  $("penzBody").innerHTML = penzClamped
-    ? `<p>Při zvolené hrubé mzdě ${fmt(gross)} nelze náklad udržet — snížená hrubá by klesla pod minimální mzdu ${fmt(P.minWage)} / měs. Posuňte hrubou mzdu výš, varianta s penzijkem pak dává smysl.</p>`
-    : `<p>Firma platí stále ${fmt(h.employer)} / měs., ale ${fmt(PENZ_MONTH)} / měs. (${fmt(PENZ_YEAR)} / rok) pošle do penzijka či DIP místo mzdy. Z příspěvku se neplatí daň ani pojistné — na rozdíl od hrubé mzdy dorazí zaměstnanci celý:</p>
+  /* odd. C: stejný náklad firmy, ale 50 000 Kč / rok jde do penzijka — příspěvek je
+     do 50 000 Kč / rok osvobozen od daně i pojistného */
+  const naklad = g => Dane.zamestnanec(P, g, s).naklad, cil = naklad(gross) - PENZ_YEAR;
+  let gPenz = Dane.hledejHrubou(naklad, cil, 1);
+  if (naklad(gPenz) > cil) gPenz -= 1;                       // náklad nesmí přerůst původní
+  if (gPenz < P.minMzda) {
+    $("penzBody").innerHTML = `<p>Při zvolené hrubé mzdě ${fmt(gross)} nelze náklad udržet — snížená hrubá by klesla pod minimální mzdu ${fmt(P.minMzda)} / měs. Posuňte hrubou mzdu výš, varianta s penzijkem pak dává smysl.</p>`;
+  } else {
+    const hp = hppMonth(P, gPenz, s), prisp = PENZ_YEAR / 12, value = hp.net + prisp;
+    $("penzBody").innerHTML = `<p>Firma platí stále ${fmt(h.employer)} / měs., ale ${fmt(prisp)} / měs. (${fmt(PENZ_YEAR)} / rok) pošle do penzijka či DIP místo mzdy. Z příspěvku se neplatí daň ani pojistné — na rozdíl od hrubé mzdy dorazí zaměstnanci celý:</p>
     <table>
       <tr><td>Hrubá mzda po snížení <span class="was">(místo ${fmt(gross)})</span></td><td>${fmt(gPenz)} / měs.</td></tr>
       <tr><td>Čistá mzda <span class="was">(místo ${fmt(h.net)})</span></td><td>${fmt(hp.net)} / měs.</td></tr>
-      <tr><td>Příspěvek do penzijka / DIP</td><td>+${fmt(PENZ_MONTH)} / měs.</td></tr>
-      <tr><td>Čistá hodnota pro zaměstnance celkem</td><td>${fmt(valueMonth)} / měs.</td></tr>
-      <tr><td>Náklad firmy <span class="was">(beze změny)</span></td><td>${fmt(penzCost)} / měs.</td></tr>
+      <tr><td>Příspěvek do penzijka / DIP</td><td>+${fmt(prisp)} / měs.</td></tr>
+      <tr><td>Čistá hodnota pro zaměstnance celkem</td><td>${fmt(value)} / měs.</td></tr>
+      <tr><td>Náklad firmy <span class="was">(beze změny)</span></td><td>${fmt(hp.employer + prisp)} / měs.</td></tr>
     </table>
-    <div class="gain-line"><span>Zaměstnanec získá navíc oproti čisté mzdě bez penzijka</span><b>+${fmt(gainMonth)} / měs. · ${fmt(gainMonth * 12)} / rok</b></div>
-    <div class="note">Příspěvek zaměstnavatele na penzijní spoření, DIP či životní pojištění je do úhrnu 50 000 Kč ročně osvobozen od daně z příjmů i pojistného (u firmy jde o daňový náklad bez odvodů 33,8 %). Peníze jsou ale vázané v produktu spoření na stáří — nejde o disponibilní hotovost.</div>`;
+    <div class="gain-line"><span>Zaměstnanec získá navíc oproti čisté mzdě bez penzijka</span><b>+${fmt(value - h.net)} / měs. · ${fmt((value - h.net) * 12)} / rok</b></div>
+    <div class="note">Příspěvek zaměstnavatele na penzijní spoření, DIP či životní pojištění je do úhrnu 50 000 Kč ročně osvobozen od daně z příjmů i pojistného. Peníze jsou ale vázané v produktu spoření na stáří — nejde o disponibilní hotovost. Nižší hrubá mzda znamená i nižší nemocenskou a vyměřovací základ pro důchod.</div>`;
+  }
 
-  $("pasmoNotice").hidden = taxMode !== "pausal" || fee * 12 <= 1000000;
+  const upoz = [];
+  if (fee * 12 > 2000000) upoz.push("<b>Pozor:</b> honorář přesahuje 2 mil. Kč ročně. Paušální daň využít nelze a stanete se plátcem DPH, se kterou tu nepočítáme.");
+  if (authorNet < 0) upoz.push("<b>Pozor:</b> minimální odvody jsou vyšší než honorář, při hlavní činnosti byste na ně dopláceli ze svého.");
+  if (h.nadStropem) upoz.push(`<b>Pozor:</b> roční hrubá mzda přesahuje strop sociálního pojištění ${fmt(P.socMax)}. Z částky nad ním se sociální pojistné neplatí, vidíte průměr za celý rok.`);
+  $("upozorneni").hidden = !upoz.length;
+  $("upozorneni").innerHTML = upoz.map(x => `<p>${x}</p>`).join("");
 }
 
-$("fee").addEventListener("input", render);
-$("gross").addEventListener("input", render);
-$("children").addEventListener("input", render);
-document.querySelectorAll('input[name="taxMode"]').forEach(r => r.addEventListener("change", render));
-document.querySelectorAll('input[name="taxYear"]').forEach(r => r.addEventListener("change", e => setYear(e.target.value)));
-render();
+$("hrubaRange").addEventListener("input", () => { $("hruba").value = $("hrubaRange").value; });
+$("benchList").addEventListener("click", e => { const g = e.target.dataset.g; if (g) { $("hruba").value = g; render(); } });
+Stranka.start(POLE, render);
 </script>
 
 </body>

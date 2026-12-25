@@ -2,7 +2,16 @@
 
 Prošel jsem `index.html` a `prechod-autor-hpp/index.html` ve stavu commitu `a3ba07f`: výpočty, soulad se zákony pro rok 2027, logiku, texty, přístupnost, mobil a nasazení. Zjištění označená „změřeno“ jsem ověřil spuštěním stránky v prohlížeči.
 
-**Závěr:** Samotné sazby a vzorce jsou v pořádku. Hlavní verdikt je ale pro část lidí chybný, rok 2027 není na veřejném webu vůbec a chybí v něm letošní změny zákona. Stránky v `/2027/` všechny níže uvedené chyby výpočtu a zobrazení opravují. Původní stránky zůstaly beze změny, přibyl v nich jen odkaz.
+**Závěr:** Samotné sazby a vzorce byly v pořádku. Hlavní verdikt byl ale pro část lidí chybný, rok 2027 nebyl na veřejném webu vůbec a chyběly v něm letošní změny zákona.
+
+**Stav k 25. 12. 2026:** Všechny chyby v kódu jsou opravené i na původních stránkách. Ty teď počítají stejným jádrem jako stránky v `/2027/`. Z bodu 3 zbývá přepnout výchozí větev repozitáře na `main`, to jde jen v nastavení GitHubu. Popis níže zachycuje stav před opravou.
+
+Co se na původních stránkách změnilo v ovládání:
+
+- Výdajový paušál (80, 60 nebo 40 %) si člověk vybere a verdikt platí pro něj. Ostatní paušály zůstaly pod ním pro srovnání.
+- Sdílecí kód nahradil odkaz, který přenese celé zadání. Starší odkazy s `?castka=` fungují dál, staré kódy typu `R-1200000` ne.
+- Výchozí příjem je 60 000 Kč měsíčně místo 10 000 Kč.
+- Nové slevy se nabídnou po přepnutí na rok 2027.
 
 ## Kritické
 
