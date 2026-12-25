@@ -1,4 +1,4 @@
-/* Pomocné funkce obou stránek /2027/: formátování, čtení formuláře, odkaz s výpočtem. */
+/* Pomocné funkce všech stránek: formátování, čtení formuláře, odkaz s výpočtem. */
 "use strict";
 const Stranka = (() => {
   const $ = id => document.getElementById(id);
@@ -41,7 +41,7 @@ const Stranka = (() => {
       render();
     });
     window.addEventListener("hashchange", () => { zOdkazu(pole); render(); });
-    $("tisk").addEventListener("click", () => window.print());
+    if ($("tisk")) $("tisk").addEventListener("click", () => window.print());
     $("odkaz").addEventListener("click", async () => {
       const url = doOdkazu(pole);
       history.replaceState(null, "", url);

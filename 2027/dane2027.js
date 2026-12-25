@@ -1,4 +1,4 @@
-/* Výpočetní jádro stránek /2027/. Bez závislosti na DOM: v prohlížeči se načte jako
+/* Výpočetní jádro všech stránek (roky 2026 i 2027). Bez závislosti na DOM: v prohlížeči se načte jako
    globální objekt Dane, v Node přes require() (viz tests/dane2027.test.js).
 
    Prameny pro rok 2027 (ověřeno 23. 12. 2026):

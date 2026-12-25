@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paušální daň, nebo výdajový paušál? · Kalkulačka OSVČ 2026 a 2027</title>
-<style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style>
 <style>
 /*
 Design plan v3 — Zoner brand paleta (brand.zoner.com/barvy), stejná struktura
@@ -16,10 +15,11 @@ Odvozeno: marker (světlejší modrý tón mezi Sky Blue a Blue) a good-tint
 logikou jako Sky Blue vůči Blue.
 */
 :root{
-  --paper:#E8F9FD; --surface:#FFFFFF; --ink:#141414; --ink-soft:#717171;
-  --accent:#00BFE8; --accent-ink:#3099BF; --marker:#CFEFFA;
-  --good:#6AA744; --good-tint:#EAF5DE;
-  --line:#C7CFD3;
+  color-scheme:light dark;
+  --paper:#E8F9FD; --surface:#FFFFFF; --ink:#141414; --ink-soft:#59615F;
+  --accent:#00BFE8; --accent-ink:#17688A; --marker:#CFEFFA;
+  --good:#3B7219; --good-tint:#EAF5DE;
+  --line:#C7CFD3; --field:#7C878B;
   --hard-shadow:4px 4px 0 rgba(20,20,20,.18);
 }
 @media (prefers-color-scheme: dark){
@@ -27,23 +27,9 @@ logikou jako Sky Blue vůči Blue.
     --paper:#141414; --surface:#1E2021; --ink:#F2F5F6; --ink-soft:#A6ADAF;
     --accent:#00BFE8; --accent-ink:#7FDFF2; --marker:#123642;
     --good:#93D072; --good-tint:#1E2A16;
-    --line:#3A3F41;
+    --line:#3A3F41; --field:#7C878B;
     --hard-shadow:4px 4px 0 rgba(0,0,0,.35);
   }
-}
-:root[data-theme="dark"]{
-  --paper:#141414; --surface:#1E2021; --ink:#F2F5F6; --ink-soft:#A6ADAF;
-  --accent:#00BFE8; --accent-ink:#7FDFF2; --marker:#123642;
-  --good:#93D072; --good-tint:#1E2A16;
-  --line:#3A3F41;
-  --hard-shadow:4px 4px 0 rgba(0,0,0,.35);
-}
-:root[data-theme="light"]{
-  --paper:#E8F9FD; --surface:#FFFFFF; --ink:#141414; --ink-soft:#717171;
-  --accent:#00BFE8; --accent-ink:#3099BF; --marker:#CFEFFA;
-  --good:#6AA744; --good-tint:#EAF5DE;
-  --line:#C7CFD3;
-  --hard-shadow:4px 4px 0 rgba(20,20,20,.18);
 }
 *{box-sizing:border-box}
 body{
@@ -57,7 +43,7 @@ header.top{margin-bottom:30px;max-width:66ch}
   font-family:"Courier New",Courier,monospace;font-size:12px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;
 }
-.eyebrow b{color:var(--accent-ink)}
+.eyebrow b,.eyebrow a{color:var(--accent-ink)}
 h1{
   font-size:clamp(27px,3.8vw,38px);line-height:1.12;margin:0 0 6px;font-weight:700;
   text-wrap:balance;letter-spacing:-.01em;
@@ -67,8 +53,9 @@ h1 .u{
   padding-bottom:.06em;
 }
 .lede{color:var(--ink-soft);margin:10px 0 0;font-style:italic}
-.grid{display:grid;grid-template-columns:395px 1fr;gap:26px;align-items:start}
-@media (max-width:880px){.grid{grid-template-columns:1fr}}
+/* minmax(0, …) brání nezalomitelným částkám roztáhnout stránku přes okraj telefonu */
+.grid{display:grid;grid-template-columns:minmax(0,395px) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 .sheet{
   background:var(--surface);border:1.5px solid var(--ink);
@@ -84,7 +71,7 @@ h1 .u{
 .fl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .hint{font-size:12.5px;color:var(--ink-soft);margin-top:5px;font-style:italic}
 input[type=number]{
-  width:100%;padding:7px 2px;border:none;border-bottom:1.5px dotted var(--line);
+  width:100%;padding:7px 2px;border:none;border-bottom:1.5px solid var(--field);
   border-radius:0;background:transparent;color:var(--ink);
   font-family:"Courier New",Courier,monospace;font-size:16px;font-weight:700;
 }
@@ -97,15 +84,16 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
 .range-val{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:21px}
 .range-alt{font-family:"Courier New",Courier,monospace;font-size:12.5px;color:var(--ink-soft);margin:2px 0 6px}
 
-.mode-toggle{display:flex;width:max-content;border:1.5px solid var(--line);margin-bottom:12px}
+.mode-toggle{display:flex;width:max-content;max-width:100%;border:1.5px solid var(--field);margin-bottom:12px}
 .mode-toggle label{
   position:relative;font-family:"Courier New",Courier,monospace;font-size:12.5px;
   letter-spacing:.08em;text-transform:uppercase;padding:6px 15px;cursor:pointer;
   color:var(--ink-soft);
 }
-.mode-toggle label:first-child{border-right:1.5px dotted var(--line)}
+.mode-toggle label+label{border-left:1.5px dotted var(--field)}
+.mode-toggle label:has(:focus-visible){outline:2.5px solid var(--accent-ink);outline-offset:2px;z-index:1}
 .mode-toggle label:has(input:checked){background:var(--marker);color:var(--ink);font-weight:700}
-.mode-toggle input{position:absolute;opacity:0;pointer-events:none}
+.mode-toggle input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 
 .check-line{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
 .check-line input{accent-color:var(--accent-ink);margin-top:3px}
@@ -116,7 +104,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
 }
 
 /* výsledky */
-.results{display:flex;flex-direction:column;gap:20px}
+.results{display:flex;flex-direction:column;gap:20px;min-width:0}
 .verdict{
   border:1.5px solid var(--ink);border-radius:2px;background:var(--good-tint);
   padding:18px 20px;box-shadow:var(--hard-shadow);
@@ -181,7 +169,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
 .hpp-body table{width:100%;border-collapse:collapse;font-size:14px}
 .hpp-body td{padding:6px 0;border-bottom:1px dotted var(--line)}
 .hpp-body tr:last-child td{border-bottom:none}
-.hpp-body td:last-child{text-align:right;font-family:"Courier New",Courier,monospace;font-weight:700;white-space:nowrap}
+.hpp-body td:last-child{text-align:right;font-family:"Courier New",Courier,monospace;font-weight:700}
 .hpp-body .note{font-size:12.5px;color:var(--ink-soft);font-style:italic;margin-top:10px}
 
 .notice{
@@ -226,81 +214,121 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
 footer{margin-top:36px;font-size:12px;color:var(--ink-soft);line-height:1.75;border-top:1.5px dotted var(--line);padding-top:14px}
 footer a{color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){.btn:hover,.btn:active{transform:none}}
+input.big{font-size:21px}
+.unit{display:flex;align-items:baseline;gap:8px}
+.unit span{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:14px;white-space:nowrap;color:var(--ink-soft)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset.stack{display:flex;flex-direction:column;gap:14px;border-top:1.5px dotted var(--line);padding-top:16px}
+legend{padding:0}
+.two-col{align-items:end}
+.two-col>div{min-width:0}
+.check-line .hint{display:block;margin-top:1px}
+.check-line input{flex:none}
+[hidden]{display:none!important}
+@media (max-width:560px){
+  .wrap{padding:24px 14px 48px}
+  td,.amt{overflow-wrap:anywhere}
+  .form-body{padding:16px 14px}
+}
 </style>
 </head>
 <body>
 
 <div class="wrap">
 <header class="top">
-  <div class="eyebrow">Tiskopis č. 1 / prototyp v3 · sezóna <b id="yearLbl">2026</b> · <a href="prechod-autor-hpp/" style="color:var(--accent-ink)">přechod z autorské smlouvy na HPP →</a> · <a href="2027/" style="color:var(--accent-ink)">nová verze pro rok 2027 →</a></div>
+  <div class="eyebrow">Tiskopis č. 1 / prototyp v3 · rok <b id="yearLbl">2026</b> · <a href="prechod-autor-hpp/">přechod z autorské smlouvy na HPP →</a> · <a href="2027/">podrobně jen rok 2027 →</a></div>
   <h1>Paušální daň, nebo <span class="u">výdajový paušál</span>?</h1>
-  <p class="lede">Zadejte příjem měsíčně nebo ročně a porovnejte profily 60 % a 40 % zároveň — v obou uvidíte paušální daň i výdajový paušál, včetně slev a odpočtů, o které v paušálním režimu přicházíte.</p>
+  <p class="lede">Vyberte svůj výdajový paušál, zadejte příjem a porovnejte běžný režim s paušální daní. Pod svým výsledkem uvidíte pro srovnání i ostatní výdajové paušály.</p>
 </header>
 
 <div class="grid">
   <!-- ================= FORM ================= -->
-  <section class="sheet" aria-label="Vstupní údaje">
+  <form class="sheet" id="form" aria-label="Vstupní údaje">
     <h2><span class="no">odd. A</span>Vaše situace</h2>
     <div class="form-body">
-      <div>
-        <div class="fl" id="yearFl">Zdaňovací období</div>
-        <div class="mode-toggle" role="radiogroup" aria-labelledby="yearFl" style="margin-bottom:0">
-          <label><input type="radio" name="taxYear" value="2026" checked>2026</label>
-          <label><input type="radio" name="taxYear" value="2027">2027</label>
+      <fieldset>
+        <legend class="fl">Zdaňovací období</legend>
+        <div class="mode-toggle" style="margin-bottom:0">
+          <label><input type="radio" name="rok" value="2026" checked>2026</label>
+          <label><input type="radio" name="rok" value="2027">2027</label>
         </div>
         <div class="hint" id="yearHint"></div>
-      </div>
+      </fieldset>
 
-      <div>
-        <div class="mode-toggle" role="radiogroup" aria-label="Jednotka příjmu">
-          <label><input type="radio" name="incomeMode" value="year">Ročně</label>
-          <label><input type="radio" name="incomeMode" value="month" checked>Měsíčně</label>
+      <fieldset>
+        <legend class="fl">Váš výdajový paušál</legend>
+        <div class="mode-toggle" style="margin-bottom:0">
+          <label><input type="radio" name="sazba" value="80">80 %</label>
+          <label><input type="radio" name="sazba" value="60" checked>60 %</label>
+          <label><input type="radio" name="sazba" value="40">40 %</label>
         </div>
-        <label class="fl" for="income">Příjem z podnikání</label>
-        <div class="range-val" id="incomeVal">10 000 Kč / měsíc</div>
-        <div class="range-alt" id="incomeAlt">= 120 000 Kč / rok</div>
-        <input type="range" id="income" min="10000" max="200000" step="500" value="10000" aria-label="Příjem z podnikání">
+        <div class="hint">Určuje ho druh činnosti: 80 % řemesla a zemědělství, 60 % ostatní živnosti, 40 % svobodná povolání a autoři.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="fl">Příjem z podnikání</legend>
+        <div class="mode-toggle">
+          <label><input type="radio" name="obdobi" value="rok">Ročně</label>
+          <label><input type="radio" name="obdobi" value="mesic" checked>Měsíčně</label>
+        </div>
+        <div class="unit"><input class="big" type="number" id="prijem" min="0" step="any" inputmode="numeric" value="60000" aria-label="Příjem z podnikání"><span id="prijemUnit">Kč / měsíc</span></div>
+        <input type="range" id="prijemRange" min="0" max="200000" step="500" value="60000" aria-label="Příjem z podnikání, posuvník">
+        <div class="range-alt" id="prijemAlt"></div>
         <div class="hint">Nad 2 mil. Kč ročně paušální daň nelze využít.</div>
+      </fieldset>
+
+      <div class="two-col">
+        <div>
+          <label class="fl" for="deti">Počet dětí</label>
+          <input type="number" id="deti" min="0" max="12" step="1" inputmode="numeric" value="0">
+        </div>
+        <div>
+          <label class="fl" for="vydaje">Skutečné výdaje / rok</label>
+          <input type="number" id="vydaje" min="0" step="any" inputmode="numeric" placeholder="volitelné">
+        </div>
       </div>
 
       <div class="two-col">
         <div>
-          <label class="fl" for="children">Počet dětí</label>
-          <input type="number" id="children" min="0" max="8" step="1" value="0">
+          <label class="fl" for="uroky">Úroky z hypotéky / rok</label>
+          <input type="number" id="uroky" min="0" step="any" inputmode="numeric" value="0">
         </div>
         <div>
-          <label class="fl" for="realExp">Skutečné výdaje / rok</label>
-          <input type="number" id="realExp" min="0" step="10000" value="" placeholder="volitelné">
+          <label class="fl" for="penze">Spoření na stáří / rok</label>
+          <input type="number" id="penze" min="0" step="any" inputmode="numeric" value="0">
         </div>
       </div>
+      <div class="hint" style="margin-top:-14px">U penzijka zadejte jen část vkladu nad 1 700 Kč měsíčně, u DIP a životního pojištění celý vklad. Odečte se nejvýš 48 000 Kč.</div>
 
-      <label class="check-line"><input type="checkbox" id="spouse"><span>Manžel/ka bez vlastních příjmů pečující o dítě do 3 let <span class="hint" style="display:inline">(sleva 24 840 Kč)</span></span></label>
+      <label class="check-line"><input type="checkbox" id="stareUroky"><span>Bydlení pořízené do konce roku 2020<span class="hint">Limit odpočtu úroků je 300 000 Kč, jinak 150 000 Kč.</span></span></label>
+      <label class="check-line"><input type="checkbox" id="manzel"><span>Sleva na manžela nebo manželku (24 840 Kč)<span class="hint">Pečuje o dítě do 3 let a jeho či její příjem nepřesáhne 68 000 Kč za rok.</span></span></label>
+      <label class="check-line"><input type="checkbox" id="zacatek"><span>Začínám podnikat<span class="hint">V prvních třech letech je minimální základ sociálního pojištění nižší. Paušální zálohy to nesnižuje.</span></span></label>
 
-      <div class="two-col">
-        <div>
-          <label class="fl" for="mortgage">Úroky z hypotéky / rok</label>
-          <input type="number" id="mortgage" min="0" step="1000" value="0">
-          <div class="hint">odpočet max. 150 000 Kč</div>
+      <fieldset class="stack" id="jen2027" hidden>
+        <legend class="fl">Nové od roku 2027</legend>
+        <div class="two-col">
+          <div><label class="fl" for="skolkaDeti">Dětí ve školce</label><input type="number" id="skolkaDeti" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
+          <div><label class="fl" for="skolkovne">Školkovné / rok</label><input type="number" id="skolkovne" min="0" step="any" inputmode="numeric" value="0"></div>
         </div>
-        <div>
-          <label class="fl" for="pension">Penzijko + DIP / rok</label>
-          <input type="number" id="pension" min="0" step="1000" value="0">
-          <div class="hint">odpočet max. 48 000 Kč</div>
-        </div>
-      </div>
+        <div class="hint" id="skolkaHint" style="margin-top:-8px"></div>
+        <label class="check-line"><input type="checkbox" id="student"><span>Jsem student (4 020 Kč)<span class="hint">Do 26 let, v prezenčním doktorském studiu do 28 let.</span></span></label>
+        <label class="check-line"><input type="checkbox" id="eet"><span>V roce 2027 začnu evidovat tržby<span class="hint">Jednorázová sleva do 5 000 Kč v běžném režimu.</span></span></label>
+        <label class="check-line"><input type="checkbox" id="eetOff"><span>V paušální dani chci EET OFF<span class="hint" id="eetOffHint"></span></span></label>
+      </fieldset>
 
-      <div class="assump">Předpoklady prototypu: hlavní činnost po celý rok, neplátce DPH, jediný druh příjmů, bez zaměstnání. Srovnáváme profily 60 % (řemeslné a ostatní živnosti) a 40 % (svobodná povolání, autoři) souběžně — 80% profil lze doplnit stejným způsobem. <span id="assumpYear"></span></div>
+      <div class="assump">Předpoklady: hlavní činnost po celý rok, neplátce DPH, jediný druh příjmů, bez zaměstnání, stejný příjem loni i letos (pásmo paušální daně se posuzuje podle předchozího roku).</div>
     </div>
-  </section>
+  </form>
 
   <!-- ================= RESULTS ================= -->
-  <section class="results" aria-live="polite">
-    <div class="verdict" id="verdict"></div>
+  <section class="results" aria-label="Výsledky">
+    <div class="verdict" id="verdict" aria-live="polite"></div>
     <div id="cards"></div>
 
     <div class="sheet lost" id="lostPanel">
       <h2><span class="no">odd. B</span>Co v paušálním režimu ztrácíte a získáváte</h2>
       <ul id="lostList"></ul>
+      <div class="hint" id="lostNote" hidden></div>
     </div>
 
     <div class="sheet" id="hppPanel">
@@ -308,20 +336,13 @@ footer a{color:var(--accent-ink)}
       <div class="hpp-body" id="hppBody"></div>
     </div>
 
-    <div class="notice" id="yearNotice" hidden></div>
+    <div class="notice" id="yearNotice"></div>
 
     <div class="share-box">
-      <h2>Sdílet tuto částku</h2>
-      <p>Odkaz na artefakt si parametry v URL neponechá, proto se sdílí krátkým kódem — zkopírujte ho a pošlete třeba v chatu. Druhá osoba ho vloží níže a klikne na „Načíst“.</p>
-      <div class="share-row">
-        <input type="text" id="shareCode" class="share-input" readonly aria-label="Sdílecí kód" placeholder="Klikněte na „Vytvořit kód“">
-        <button class="btn small" id="shareBtn">Vytvořit kód</button>
-      </div>
-      <div class="share-row">
-        <input type="text" id="importCode" class="share-input" aria-label="Vložený sdílecí kód" placeholder="Vložte kód, např. R-1200000">
-        <button class="btn small" id="importBtn">Načíst</button>
-      </div>
-      <div class="hint" id="shareStatus"></div>
+      <h2>Sdílet výpočet</h2>
+      <p>Odkaz obsahuje všechno, co jste zadali. Údaje jsou jen v odkazu samotném, na server se neposílají.</p>
+      <button class="btn small" type="button" id="odkaz">Zkopírovat odkaz</button>
+      <div class="hint" id="stav" role="status"></div>
     </div>
 
     <div class="export">
@@ -329,449 +350,273 @@ footer a{color:var(--accent-ink)}
         <h2>Máte srovnání hotové?</h2>
         <p>Stáhne se soubor s přehledem všech scénářů, čistého příjmu i toho, o co byste v paušálu přišli. Otevřete ho v prohlížeči — sám nabídne tisk, kde zvolíte „Uložit jako PDF“.</p>
       </div>
-      <button class="btn" id="printBtn">Stáhnout přehled</button>
+      <button class="btn" type="button" id="stahnout">Stáhnout přehled</button>
     </div>
 
     <footer>
-      Prototyp — orientační výpočet, nejde o daňové poradenství. Zjednodušení: nezohledňuje vedlejší činnost, souběh se zaměstnáním ani slevy na invaliditu; daňový bonus na děti se vyplácí jen při příjmech aspoň ve výši šestinásobku minimální mzdy. HPP ekvivalent: zaměstnanec 7,1 % soc. + 4,5 % zdr., zaměstnavatel 24,8 % + 9 %, sociální pojistné jen do maximálního vyměřovacího základu (48násobek průměrné mzdy), hrubá mzda nejméně ve výši minimální mzdy, bez benefitů a náhrad.<br>
+      Orientační výpočet, nejde o daňové poradenství. Zjednodušení: nezohledňuje vedlejší činnost, souběh se zaměstnáním ani slevy na invaliditu a ZTP/P; daňový bonus na děti se vyplácí jen při příjmech aspoň ve výši šestinásobku minimální mzdy. HPP ekvivalent: zaměstnanec 7,1 % soc. + 4,5 % zdr., zaměstnavatel 24,8 % + 9 %, sociální pojistné jen do maximálního vyměřovacího základu (48násobek průměrné mzdy), hrubá mzda nejméně ve výši minimální mzdy, bez benefitů a náhrad.<br>
       <span id="footParams"></span> Zdroje:
       <a href="https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/poplatnikum-v-prvnim-pasmu-pausalniho-rezimu-snizeni-zalohy">Finanční správa (záloha 2026)</a> ·
       <a href="https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/minimalni-zalohy-na-socialni-odvody-osvc-pro-rok-2-64112">MF ČR (zálohy 2026)</a> ·
-      <a href="https://www.pruvodcepodnikanim.cz/clanek/minimalni-zalohy-osvc-2026/">ČSOB Průvodce podnikáním</a> ·
-      <a href="https://www.investujeme.cz/clanky/dane-v-roce-2027-zivnostnikum-vzrostou-zalohy-posune-se-hranice-vyssiho-zdaneni/">Investujeme.cz (parametry 2027)</a> ·
-      <a href="https://www.pocitamzdy.cz/zmeny27.html">PočítáMzdy.cz (mzdy 2027)</a>
+      <a href="https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/pausalni-dan-2027-nove-zalohy-a-moznost-eet-off">Finanční správa (zálohy 2027)</a> ·
+      <a href="https://www.cssz.gov.cz/-/prehled-nejdulezitejsich-udaju-pro-socialni-zabezpeceni-v-roce-2027">ČSSZ (údaje 2027)</a> ·
+      <a href="https://www.zakonyprolidi.cz/cs/2026-180">zákon č. 180/2026 Sb. (nové slevy)</a>
     </footer>
   </section>
 </div>
 </div>
 
+<script src="2027/dane2027.js"></script>
+<script src="2027/spolecne.js"></script>
 <script>
 "use strict";
-/* ---------- parametry podle zdaňovacího období ----------
-   2026: po novele účinné zpětně od ledna (min. vyměřovací základ OSVČ 35 % průměrné mzdy)
-   2027: průměrná mzda dle nařízení vlády č. 177/2026 Sb., minimální mzda 24 900 Kč;
-         slevy, zvýhodnění na děti, sazby a limity odpočtů se proti 2026 nemění */
-const YEARS = {
-  2026: { avgWage: 48967, minWage: 22400, pausal: { 1: 9162, 2: 16745, 3: 27139 } },
-  2027: { avgWage: 51663, minWage: 24900, pausal: { 1: 9662, 2: 16745, 3: 27139 } }
+/* Výpočty jsou v 2027/dane2027.js, společném pro všechny stránky a oba roky. */
+const { $, fmt, pct, cislo, volba } = Stranka;
+const RIM = ["", "I.", "II.", "III."];
+const PROFILY = {
+  80: "80 % — řemeslné živnosti, zemědělství",
+  60: "60 % — ostatní živnosti",
+  40: "40 % — svobodná povolání, autoři"
+};
+const POLE = {
+  volby: ["rok", "sazba", "obdobi"],
+  cisla: ["prijem", "vydaje", "deti", "uroky", "penze", "skolkaDeti", "skolkovne"],
+  ano: ["stareUroky", "manzel", "zacatek", "student", "eet", "eetOff"]
 };
 
-function buildParams(year) {
-  const y = YEARS[year];
-  const socMinBase = Math.ceil(y.avgWage * .35);    // měsíční min. vyměřovací základ, hlavní činnost
-  const zdrMinBase = y.avgWage / 2;
-  return {
-    year, avgWage: y.avgWage, minWage: y.minWage,
-    taxLow: .15, taxHigh: .23,
-    taxThreshold: 36 * y.avgWage,                   // roční hranice 23% sazby
-    slevaPoplatnik: 30840,
-    slevaManzel: 24840,
-    childCredits: [15204, 22320, 27840],            // 1., 2., 3.+ dítě
-    bonusMinIncome: 6 * y.minWage,                  // min. příjem pro výplatu daňového bonusu
-    socRate: .292, socShare: .55,
-    socMinYear: socMinBase * 12,
-    socMaxYear: 48 * y.avgWage,                     // max. vyměřovací základ (OSVČ i zaměstnanec)
-    socMinAdvance: Math.ceil(socMinBase * .292),
-    zdrRate: .135, zdrShare: .5,
-    zdrMinYear: zdrMinBase * 12,
-    zdrMinAdvance: Math.ceil(zdrMinBase * .135),
-    mortgageCap: 150000, pensionCap: 48000,
-    pausal: y.pausal                                // měsíční částky pásem
-  };
-}
-let P = buildParams(2026);
+const mesicne = (P, i) => P.pausal[i].dan + P.pausal[i].soc + P.pausal[i].zdr;
 
-const fmt = n => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 }).format(Math.round(n)) + " Kč";
-
-/* daň ze základu zaokrouhleného na stovky dolů; daň se zaokrouhluje na koruny nahoru */
-function incomeTax(base) {
-  const t = base <= P.taxThreshold
-    ? base * P.taxLow
-    : P.taxThreshold * P.taxLow + (base - P.taxThreshold) * P.taxHigh;
-  return Math.ceil(t - 1e-6);
+function paramsLine(P) {
+  return `Parametry ${P.rok}: paušální daň ${[1, 2, 3].map(i => fmt(mesicne(P, i))).join(" / ")} měsíčně · min. zálohy ${fmt(P.socMinZaloha)} sociální (začínající ${fmt(P.socMinZalohaZacatek)}) + ${fmt(P.zdrMinZaloha)} zdravotní · průměrná mzda ${fmt(P.prumernaMzda)} · minimální mzda ${fmt(P.minMzda)} · 23% sazba daně od základu ${fmt(P.hranice23)}.`;
 }
 
-/* daň po slevách a zvýhodnění na děti; záporná hodnota = daňový bonus,
-   který náleží jen při příjmech aspoň 6× minimální mzda */
-function taxAfterCredits(base, o, bonusIncome) {
-  const tax = Math.max(0, incomeTax(base) - P.slevaPoplatnik - (o.spouse ? P.slevaManzel : 0));
-  const dan = tax - childCreditTotal(o.children);
-  return dan < 0 && bonusIncome < P.bonusMinIncome ? 0 : dan;
-}
-
-/* ---------- zaměstnanec (HPP) ---------- */
-const EMP = {
-  socEmp: .071,        // 6,5 % důchodové + 0,6 % nemocenské
-  zdrEmp: .045,
-  socEmployer: .248,
-  zdrEmployer: .09
-};
-
-function employeeNetYear(grossYear, o) {
-  const soc = Math.round(Math.min(grossYear, P.socMaxYear) * EMP.socEmp);
-  const zdr = Math.round(grossYear * EMP.zdrEmp);
-  let base = Math.max(0, grossYear - Math.min(o.mortgage, P.mortgageCap) - Math.min(o.pension, P.pensionCap));
-  base = Math.floor(base / 100) * 100;
-  return grossYear - soc - zdr - taxAfterCredits(base, o, grossYear);
-}
-
-/* hrubá roční mzda pro cílový čistý příjem — binární půlení
-   (čistá mzda roste s hrubou monotónně, analytická inverze se slevami
-   a bonusem je nepraktická) */
-function grossForNet(targetNet, o) {
-  let lo = 0, hi = 30000000;
-  for (let i = 0; i < 60; i++) {
-    const mid = (lo + hi) / 2;
-    if (employeeNetYear(mid, o) < targetNet) lo = mid; else hi = mid;
+const YEAR_TEXT = {
+  2026: {
+    hint: "Přiznání a přehledy za tento rok podáte na jaře 2027.",
+    notice: "<b>Rok 2026:</b> záloha v I. pásmu se novelou od července zpětně snížila z 9 984 Kč na <b>9 162 Kč</b>. Kdo za leden–červen platil původní částku, má přeplatek <b>4 932 Kč</b> — lze o něj snížit některou z dalších měsíčních záloh, jinak o něj žádáte až po konci roku."
+  },
+  2027: {
+    hint: "Vstup do paušálního režimu, změnu pásma či EET OFF oznamte do 11. ledna 2027.",
+    notice: "<b>Rok 2027:</b> záloha v I. pásmu roste z 9 162 Kč na <b>9 661 Kč</b> (100 Kč daň + 6 073 Kč důchodové + 3 488 Kč zdravotní pojištění), II. a III. pásmo se nemění. Od ledna 2027 se vrací evidence tržeb. V I. pásmu s příjmem do 1 mil. Kč se z ní lze vyvázat přirážkou <b>1 400 Kč</b> měsíčně (EET OFF)."
   }
-  return hi;
-}
+};
 
-function computeHpp(incomeAnnual, best, o) {
-  const targetNet = incomeAnnual - best.total;
-  let grossMonth = Math.ceil(grossForNet(targetNet, o) / 12 / 100) * 100;
-  const clamped = grossMonth < P.minWage;   // plný úvazek nejde pod minimální mzdu
-  if (clamped) grossMonth = P.minWage;
-  const grossYear = grossMonth * 12;
-  const employerYear = Math.round(grossYear
-    + Math.min(grossYear, P.socMaxYear) * EMP.socEmployer + grossYear * EMP.zdrEmployer);
+function vstup() {
+  const rocne = volba("obdobi") === "rok";
+  const P = Dane.parametry(+volba("rok"));
+  const s = {};
+  for (const id of ["deti", "uroky", "penze"]) s[id] = cislo(id);
+  for (const id of ["stareUroky", "manzel", "zacatek"]) s[id] = $(id).checked;
+  if (P.noveSlevy) Object.assign(s, { skolkaDeti: cislo("skolkaDeti"), skolkovne: cislo("skolkovne"), student: $("student").checked, eet: $("eet").checked });
   return {
-    targetNet, grossMonth, grossYear, clamped,
-    overCap: grossYear > P.socMaxYear,
-    netAtGross: employeeNetYear(grossYear, o),
-    employerMonth: Math.round(employerYear / 12), employerYear,
-    diff: employerYear - incomeAnnual
+    P, s, rocne, sazba: +volba("sazba"),
+    prijem: Math.round(cislo("prijem") * (rocne ? 1 : 12)),
+    vydaje: $("vydaje").value.trim() === "" ? null : cislo("vydaje"),
+    eetOff: P.noveSlevy && $("eetOff").checked
   };
-}
-
-function childCreditTotal(n) {
-  let s = 0;
-  for (let i = 0; i < n; i++) s += P.childCredits[Math.min(i, 2)];
-  return s;
-}
-
-/* standardní režim (výdajový paušál nebo skutečné výdaje) */
-function computeStandard(income, expenses, o) {
-  const profit = Math.max(0, income - expenses);
-  let base = Math.max(0, profit - Math.min(o.mortgage, P.mortgageCap) - Math.min(o.pension, P.pensionCap));
-  base = Math.floor(base / 100) * 100;
-  const dan = taxAfterCredits(base, o, income);     // záporná hodnota = daňový bonus
-  const socBase = Math.min(Math.max(profit * P.socShare, P.socMinYear), P.socMaxYear);
-  const soc = Math.ceil(socBase * P.socRate);
-  const zdrBase = Math.max(profit * P.zdrShare, P.zdrMinYear);
-  const zdr = Math.ceil(zdrBase * P.zdrRate);
-  return { dan, soc, zdr, total: dan + soc + zdr };
-}
-
-/* nejnižší dostupné pásmo paušální daně (jediný druh příjmů) */
-function pausalPasmo(income, rate) {
-  if (income > 2000000) return null;
-  if (rate === .8) return 1;
-  if (rate === .6) return income <= 1500000 ? 1 : 2;
-  if (income <= 1000000) return 1;
-  if (income <= 1500000) return 2;
-  return 3;
-}
-
-function pausalItem(rateVal, incomeAnnual) {
-  const pasmo = pausalPasmo(incomeAnnual, rateVal);
-  const name = `Paušální daň · profil ${rateVal * 100} %`;
-  if (!pasmo) return { name, na: true, naMsg: "Nedostupná — příjmy přes 2 mil. Kč (nebo plátce DPH)." };
-  const m = P.pausal[pasmo];
-  return {
-    name,
-    sub: `${["I.", "II.", "III."][pasmo - 1]} pásmo · ${fmt(m)} měsíčně, žádné přiznání ani přehledy`,
-    total: m * 12,
-    table: `<table><tr><td>12 × ${fmt(m)}</td><td>${fmt(m * 12)}</td></tr></table>`,
-    pasmo
-  };
-}
-
-function vpItem(rateVal, incomeAnnual, o) {
-  const capExpenses = Math.min(incomeAnnual * rateVal, 2000000 * rateVal);
-  const r = computeStandard(incomeAnnual, capExpenses, o);
-  return { name: `Výdajový paušál ${rateVal * 100} %`, sub: "daňové přiznání + přehledy, uplatníte slevy i odpočty", total: r.total, table: rowTable(r) };
 }
 
 function rowTable(r) {
-  const danLabel = r.dan < 0 ? "Daňový bonus" : "Daň z příjmů";
   return `<table>
-    <tr><td>${danLabel}</td><td>${fmt(r.dan)}</td></tr>
+    <tr><td>${r.dan < 0 ? "Daňový bonus" : "Daň z příjmů"}</td><td>${r.dan < 0 ? "+" + fmt(-r.dan) : fmt(r.dan)}</td></tr>
     <tr><td>Sociální poj.</td><td>${fmt(r.soc)}</td></tr>
     <tr><td>Zdravotní poj.</td><td>${fmt(r.zdr)}</td></tr>
   </table>`;
 }
 
-const $ = id => document.getElementById(id);
-
-/* ---------- přepínač zdaňovacího období ---------- */
-function paramsLine() {
-  return `Parametry ${P.year}: paušální daň ${fmt(P.pausal[1])} / ${fmt(P.pausal[2])} / ${fmt(P.pausal[3])} měsíčně · min. zálohy ${fmt(P.socMinAdvance)} sociální + ${fmt(P.zdrMinAdvance)} zdravotní · průměrná mzda ${fmt(P.avgWage)} · minimální mzda ${fmt(P.minWage)} · 23% sazba daně od základu ${fmt(P.taxThreshold)}.`;
-}
-
-const YEAR_TEXT = {
-  2026: {
-    hint: "Běžící rok — přiznání a přehledy podáte na jaře 2027.",
-    assump: "Parametry roku 2026 po novele účinné zpětně od ledna.",
-    notice: "<b>Rok 2026:</b> záloha v I. pásmu se novelou od července zpětně snížila z 9 984 Kč na <b>9 162 Kč</b>. Kdo za leden–červen platil původní částku, má přeplatek <b>4 932 Kč</b> — lze o něj snížit některou z dalších měsíčních záloh, jinak o něj žádáte až po konci roku."
-  },
-  2027: {
-    hint: "Příští rok — vstup do paušálního režimu či změnu pásma oznamte do 11. ledna 2027.",
-    assump: "Parametry roku 2027: průměrná mzda 51 663 Kč, minimální mzda 24 900 Kč; slevy, sazby a limity odpočtů beze změny.",
-    notice: "<b>Rok 2027:</b> záloha v I. pásmu roste z 9 162 Kč na <b>9 662 Kč</b> (100 Kč daň + 6 074 Kč důchodové + 3 488 Kč zdravotní pojištění), II. a III. pásmo se nemění. Částka je dopočtena podle zákona z průměrné mzdy 51 663 Kč — před první platbou ji ověřte na webu Finanční správy. Od ledna 2027 se vrací evidence tržeb u hotovostních plateb; v I. pásmu se z ní lze vyvázat přirážkou <b>1 400 Kč</b> měsíčně, se kterou tu nepočítáme."
-  }
-};
-
-function setYear(year) {
-  if (!YEARS[year]) return;
-  P = buildParams(+year);
-  document.querySelectorAll('input[name="taxYear"]').forEach(r => { r.checked = +r.value === P.year; });
-  render();
-}
-
-const inputs = ["income", "children", "realExp", "spouse", "mortgage", "pension"];
-
-/* ---------- přepínač ročně / měsíčně ---------- */
-const MODE_CFG = { year: { min: 120000, max: 2400000, step: 10000 }, month: { min: 10000, max: 200000, step: 500 } };
-let incomeMode = "month";
-
-function setMode(mode) {
-  if (mode === incomeMode) return;
-  const prevAnnual = incomeMode === "year" ? +$("income").value : (+$("income").value) * 12;
-  incomeMode = mode;
-  const cfg = MODE_CFG[mode];
-  const slider = $("income");
-  slider.min = cfg.min; slider.max = cfg.max; slider.step = cfg.step;
-  let next = mode === "year" ? prevAnnual : prevAnnual / 12;
-  next = Math.round(next / cfg.step) * cfg.step;
-  next = Math.min(cfg.max, Math.max(cfg.min, next));
-  slider.value = next;
-  render();
-}
-
-/* sdílení částky — kódem (M-100000 / R-1200000), protože URL parametry
-   se v hostingu artefaktu neuchovají */
-function applyIncome(mode, castka) {
-  if (!isFinite(castka) || castka <= 0) return false;
-  incomeMode = mode;
-  document.querySelectorAll('input[name="incomeMode"]').forEach(r => { r.checked = r.value === incomeMode; });
-  const cfg = MODE_CFG[incomeMode];
-  const slider = $("income");
-  slider.min = cfg.min; slider.max = cfg.max; slider.step = cfg.step;
-  let v = Math.round(castka / cfg.step) * cfg.step;
-  slider.value = Math.min(cfg.max, Math.max(cfg.min, v));
-  return true;
-}
-
-function parseShareCode(str) {
-  const m = /^([MR])-(\d+)$/i.exec(String(str || "").trim());
-  if (!m) return null;
-  return { mode: m[1].toUpperCase() === "M" ? "month" : "year", castka: +m[2] };
-}
-
-/* nepovinný bonus: kdyby hosting artefaktu přece jen jednou URL parametry
-   propustil (?obdobi=rok|mesic&castka=1200000) */
-function applyIncomeFromParams() {
-  const params = new URLSearchParams(location.search);
-  if (!params.has("castka")) return;
-  applyIncome(params.get("obdobi") === "mesic" ? "month" : "year", +params.get("castka"));
-}
-
-function readOpts() {
+function pausalItem(v, sazba) {
+  const x = Dane.pausalniDan(v.P, v.prijem, sazba / 100, v.eetOff);
+  const name = "Paušální daň";
+  if (!x) return { name, na: true, naMsg: "Nedostupná — příjmy přes 2 mil. Kč." };
   return {
-    children: Math.max(0, Math.min(8, +$("children").value || 0)),
-    spouse: $("spouse").checked,
-    mortgage: +$("mortgage").value || 0,
-    pension: +$("pension").value || 0,
-    realExp: $("realExp").value === "" ? null : Math.max(0, +$("realExp").value)
+    name, total: x.celkem,
+    sub: `${RIM[x.pasmo]} pásmo · ${fmt(x.mesicne)} měsíčně${x.prirazka ? " včetně EET OFF" : ""}, žádné přiznání ani přehledy`,
+    table: `<table><tr><td>12 × ${fmt(x.mesicne)}</td><td>${fmt(x.celkem)}</td></tr></table>`
   };
 }
 
-function cardHTML(item, best, incomeAnnual) {
+function beznyItem(v, name, sub, vydaje) {
+  const r = Dane.osvc(v.P, v.prijem, vydaje, v.s);
+  return { name, sub, vydaje, total: r.celkem, table: rowTable(r) };
+}
+
+/* Vítěz se hledá jen uvnitř jednoho profilu: výdajový paušál určuje druh činnosti,
+   nejde si vybrat ten výhodnější. */
+function skupina(v, sazba) {
+  const items = [
+    pausalItem(v, sazba),
+    beznyItem(v, `Výdajový paušál ${sazba} %`, "daňové přiznání + přehledy, uplatníte slevy i odpočty", Dane.pausalniVydaje(v.P, v.prijem, sazba / 100))
+  ];
+  if (sazba === v.sazba && v.vydaje !== null) items.push(beznyItem(v, "Skutečné výdaje", "daňová evidence / účetnictví, uplatníte slevy i odpočty", v.vydaje));
+  const poradi = items.filter(i => !i.na).sort((a, b) => a.total - b.total);
+  return { sazba, title: PROFILY[sazba], items, best: poradi[0], runner: poradi[1] };
+}
+
+const SLEVY = {
+  uroky: "Odpočet úroků z hypotéky", penze: "Odpočet spoření na stáří", manzel: "Sleva na manžela/manželku",
+  student: "Sleva na studenta", eet: "Sleva na evidenci tržeb", skolka: "Sleva za školku", deti: "Daňové zvýhodnění na děti"
+};
+
+function computeHpp(v, best) {
+  const targetNet = v.prijem - (v.vydaje || 0) - best.total;
+  if (targetNet <= 0) return null;
+  const g = Dane.hledejHrubou(x => Dane.zamestnanec(v.P, x, v.s).cista, targetNet, 100);
+  const clamped = g < v.P.minMzda, grossMonth = Math.max(g, v.P.minMzda);
+  const z = Dane.zamestnanec(v.P, grossMonth, v.s);
+  return { ...z, targetNet, clamped, grossMonth, diff: z.naklad - v.prijem };
+}
+
+function computeAll() {
+  const v = vstup();
+  const groups = [v.sazba, ...[80, 60, 40].filter(x => x !== v.sazba)].map(x => skupina(v, x));
+  const { best, runner, items } = groups[0];
+  const save = runner ? runner.total - best.total : 0;
+
+  const bezny = items.slice(1).reduce((a, b) => b.total < a.total ? b : a);
+  const slevy = Dane.rozpadSlev(v.P, v.prijem, bezny.vydaje, v.s);
+  const lost = slevy.map(x => [`${SLEVY[x.klic]} (nelze uplatnit)`, x.castka ? fmt(-x.castka) : "0 Kč", !x.castka]);
+  if (!lost.length) lost.push(["Žádné slevy ani odpočty nezadány — paušál vás o nic nepřipravuje", "0 Kč", true]);
+  lost.push(["Žádné daňové přiznání, přehledy pro ČSSZ a pojišťovnu, nižší riziko kontroly", "+ klid a ušetřený čas", true]);
+
+  return { P: v.P, v, groups, best, runner, save, lost, slevy: slevy.length, nuloveSlevy: slevy.some(x => !x.castka), hpp: computeHpp(v, best) };
+}
+
+const netLabel = v => v.vydaje === null ? "Čistý příjem po odvodech" : "Čistý příjem po odvodech a výdajích";
+const netOf = (item, v) => v.prijem - (v.vydaje || 0) - item.total;
+
+function hppDiffText(hpp, prijem) {
+  return `o ${fmt(Math.abs(hpp.diff))} (${pct(Math.abs(hpp.diff) / prijem)}) ${hpp.diff >= 0 ? "dráž" : "levněji"} než fakturace`;
+}
+
+function cardHTML(item, best, v, vlastni) {
   if (item.na) return `<div class="card na"><h3>${item.name}</h3><div class="total">—</div><div class="na-msg">${item.naMsg}</div></div>`;
-  const isBest = item === best;
-  const d = item.total - best.total;
-  return `<div class="card${isBest ? " best" : ""}">
-    ${isBest ? '<div class="badge">Vítěz</div>' : ""}
+  const d = item.total - best.total, isBest = d === 0;
+  return `<div class="card${isBest && vlastni ? " best" : ""}">
+    ${isBest && vlastni ? '<div class="badge">Vítěz</div>' : ""}
     <h3>${item.name}</h3><div class="sub">${item.sub}</div>
     <div class="total">${fmt(item.total)}</div>
-    <div class="eff">${(item.total / incomeAnnual * 100).toFixed(1).replace(".", ",")} % z příjmů · rok</div>
+    <div class="eff">${v.prijem ? pct(item.total / v.prijem) + " z příjmů · " : ""}rok</div>
     ${item.table}
-    <div class="net"><span>Čistý příjem po odvodech</span><b>${fmt(incomeAnnual - item.total)}</b></div>
+    <div class="net"><span>${netLabel(v)}</span><b>${fmt(netOf(item, v))}</b></div>
     <div class="delta ${isBest ? "zero" : "plus"}">${isBest ? "nejnižší odvody" : "+" + fmt(d) + " ročně navíc"}</div>
   </div>`;
 }
 
-function computeAll() {
-  const raw = +$("income").value;
-  const incomeAnnual = incomeMode === "year" ? raw : raw * 12;
-  const o = readOpts();
-
-  const profiles = [
-    { title: "60 % — řemeslné a ostatní živnosti", rateVal: .6, pausal: pausalItem(.6, incomeAnnual), vp: vpItem(.6, incomeAnnual, o) },
-    { title: "40 % — svobodná povolání, autoři", rateVal: .4, pausal: pausalItem(.4, incomeAnnual), vp: vpItem(.4, incomeAnnual, o) }
-  ];
-  let realItem = null;
-  if (o.realExp !== null) {
-    const re = computeStandard(incomeAnnual, o.realExp, o);
-    realItem = { name: "Skutečné výdaje", sub: "daňová evidence / účetnictví, uplatníte slevy i odpočty", total: re.total, table: rowTable(re) };
-  }
-
-  const allItems = profiles.flatMap(p => [p.pausal, p.vp]).concat(realItem ? [realItem] : []);
-  const avail = allItems.filter(i => !i.na);
-  const best = avail.reduce((a, b) => (b.total < a.total ? b : a));
-  const runner = avail.filter(i => i !== best).sort((a, b) => a.total - b.total)[0];
-  const save = runner ? runner.total - best.total : 0;
-
-  const lost = [];
-  const cc = childCreditTotal(o.children);
-  if (cc) lost.push(["Daňové zvýhodnění na děti (nelze uplatnit)", "−" + fmt(cc), false]);
-  if (o.spouse) lost.push(["Sleva na manžela/manželku (nelze uplatnit)", "−" + fmt(P.slevaManzel), false]);
-  if (o.mortgage) lost.push(["Odpočet úroků z hypotéky — daňový efekt", "−" + fmt(Math.min(o.mortgage, P.mortgageCap) * P.taxLow), false]);
-  if (o.pension) lost.push(["Odpočet penzijka / DIP — daňový efekt", "−" + fmt(Math.min(o.pension, P.pensionCap) * P.taxLow), false]);
-  if (!lost.length) lost.push(["Žádné slevy ani odpočty nezadány — paušál vás o nic nepřipravuje", "0 Kč", true]);
-  lost.push(["Žádné daňové přiznání, přehledy pro ČSSZ a pojišťovnu, nižší riziko kontroly", "+ klid a ušetřený čas", true]);
-
-  return { raw, incomeAnnual, o, profiles, realItem, best, runner, save, lost, hpp: computeHpp(incomeAnnual, best, o) };
-}
-
-function hppDiffText(hpp, incomeAnnual) {
-  const pct = (Math.abs(hpp.diff) / incomeAnnual * 100).toFixed(1).replace(".", ",");
-  return hpp.diff >= 0
-    ? `o ${fmt(hpp.diff)} (${pct} %) dráž než fakturace`
-    : `o ${fmt(-hpp.diff)} (${pct} %) levněji než fakturace`;
-}
-
 function render() {
   const ctx = computeAll();
-  const { incomeAnnual, raw, profiles, realItem, best, runner, save, lost } = ctx;
+  const { P, v, groups, best, runner, save, lost, hpp: h } = ctx;
 
-  const yt = YEAR_TEXT[P.year];
-  $("yearLbl").textContent = P.year;
-  $("yearHint").textContent = yt.hint;
-  $("assumpYear").textContent = yt.assump;
-  $("footParams").textContent = paramsLine();
+  $("yearLbl").textContent = P.rok;
+  $("yearHint").textContent = YEAR_TEXT[P.rok].hint;
+  $("yearNotice").innerHTML = YEAR_TEXT[P.rok].notice;
+  $("footParams").textContent = paramsLine(P);
+  $("jen2027").hidden = !P.noveSlevy;
+  $("skolkaHint").textContent = cislo("skolkovne") && cislo("skolkaDeti") > cislo("deti")
+    ? "Dětí ve školce je víc než dětí celkem. Doplňte nahoře počet dětí, jinak se sleva nezapočte celá."
+    : "Skutečné výdaje bez stravného, nejvýš 24 900 Kč na dítě.";
+  $("eetOffHint").textContent = v.eetOff && v.prijem > P.eetOffMaxPrijem
+    ? "Při ročním příjmu nad 1 mil. Kč EET OFF využít nelze, přirážku proto nepočítáme."
+    : "Bez evidence tržeb za 1 400 Kč měsíčně navíc. Jen I. pásmo a příjem do 1 mil. Kč.";
 
-  $("incomeVal").textContent = fmt(raw) + (incomeMode === "year" ? " / rok" : " / měsíc");
-  $("incomeAlt").textContent = incomeMode === "year"
-    ? `≈ ${fmt(Math.round(raw / 12))} / měsíc`
-    : `= ${fmt(incomeAnnual)} / rok`;
+  $("prijemUnit").textContent = v.rocne ? "Kč / rok" : "Kč / měsíc";
+  $("prijemAlt").textContent = v.rocne ? `≈ ${fmt(v.prijem / 12)} / měsíc` : `= ${fmt(v.prijem)} / rok`;
 
   $("verdict").innerHTML = `
-    <div class="v-label">Nejvýhodnější pro vás</div>
-    <div class="v-main">${best.name}${runner ? ` — ušetříte <mark>${fmt(save)}</mark> ročně` : ""}</div>
-    <div class="v-sub">Celkové roční odvody ${fmt(best.total)}${runner ? ` oproti ${fmt(runner.total)} (${runner.name.toLowerCase()})` : ""}. Efektivní zatížení ${(best.total / incomeAnnual * 100).toFixed(1).replace(".", ",")} % příjmů.</div>`;
+    <div class="v-label">Nejvýhodnější pro vás (paušál ${v.sazba} %)</div>
+    <div class="v-main">${save ? `${best.name} — ušetříte <mark>${fmt(save)}</mark> ročně` : runner ? `${best.name} a ${runner.name.toLowerCase()} vyjdou stejně` : best.name}</div>
+    <div class="v-sub">Celkové roční odvody ${fmt(best.total)}${save ? ` oproti ${fmt(runner.total)} (${runner.name.toLowerCase()})` : ""}.${v.prijem ? ` Efektivní zatížení ${pct(best.total / v.prijem)} příjmů.` : ""}</div>`;
 
-  let cardsHtml = profiles.map(p => `
+  $("cards").innerHTML = groups.map((g, i) => `
     <div class="profile-group">
-      <h3 class="profile-head">${p.title}</h3>
-      <div class="card-row">
-        ${cardHTML(p.pausal, best, incomeAnnual)}
-        ${cardHTML(p.vp, best, incomeAnnual)}
-      </div>
+      <h3 class="profile-head">${i ? "Pro srovnání: " : "Váš profil: "}${g.title}</h3>
+      <div class="card-row">${g.items.map(x => cardHTML(x, g.best, v, i === 0)).join("")}</div>
     </div>`).join("");
-  if (realItem) {
-    cardsHtml += `
-    <div class="profile-group">
-      <h3 class="profile-head">Vlastní odhad — skutečné výdaje</h3>
-      <div class="card-row">
-        ${cardHTML(realItem, best, incomeAnnual)}
-      </div>
-    </div>`;
-  }
-  $("cards").innerHTML = cardsHtml;
 
   $("lostList").innerHTML = lost.map(([t, a, gain]) =>
     `<li><span>${t}</span><span class="amt${gain ? " gain" : ""}">${a}</span></li>`).join("");
+  $("lostNote").hidden = !ctx.slevy;
+  $("lostNote").textContent = "Částky ukazují, kolik by vám položka v běžném režimu opravdu ušetřila."
+    + (ctx.nuloveSlevy ? " 0 Kč znamená, že daň vynulovaly už sleva na poplatníka nebo předchozí položky, případně nevzniká nárok na bonus." : "");
 
-  const h = ctx.hpp;
-  $("hppBody").innerHTML = `
+  $("hppBody").innerHTML = !h ? "<p>Po odvodech a výdajích vám nic nezbude, není tedy co porovnávat.</p>" : `
     <p>Stejný čistý příjem jako u nejvýhodnější varianty (<b>${fmt(h.targetNet)}</b> / rok, tj. ≈ ${fmt(h.targetNet / 12)} / měsíc) by v zaměstnání vyžadoval:</p>
     <table>
-      <tr><td>Hrubá mzda${h.clamped ? " (= minimální mzda)" : ""}</td><td>${fmt(h.grossMonth)} / měs. · ${fmt(h.grossYear)} / rok</td></tr>
-      <tr><td>Náklad zaměstnavatele (hrubá + 33,8 % odvodů)</td><td>${fmt(h.employerMonth)} / měs. · ${fmt(h.employerYear)} / rok</td></tr>
-      <tr><td>Srovnání s roční fakturací ${fmt(incomeAnnual)}</td><td>${hppDiffText(h, incomeAnnual)}</td></tr>
+      <tr><td>Hrubá mzda${h.clamped ? " (= minimální mzda)" : ""}</td><td>${fmt(h.grossMonth)} / měs. · ${fmt(h.hruba)} / rok</td></tr>
+      <tr><td>Náklad zaměstnavatele (hrubá + 33,8 % odvodů)</td><td>${fmt(h.naklad / 12)} / měs. · ${fmt(h.naklad)} / rok</td></tr>
+      <tr><td>Srovnání s roční fakturací ${fmt(v.prijem)}</td><td>${hppDiffText(h, v.prijem)}</td></tr>
     </table>
-    ${h.clamped ? `<div class="note"><b>Pozn.:</b> vypočtený ekvivalent vychází pod minimální mzdou ${fmt(P.minWage)} / měs., na kterou má zaměstnanec na plný úvazek nárok vždy — uvedena je proto minimální mzda. Čistá mzda by pak byla ≈ ${fmt(h.netAtGross / 12)} / měs., tedy víc než čistý příjem OSVČ.</div>` : ""}
-    ${h.overCap ? `<div class="note"><b>Pozn.:</b> roční hrubá mzda přesahuje maximální vyměřovací základ ${fmt(P.socMaxYear)} — z částky nad ním se sociální pojistné (7,1 % ani 24,8 %) neplatí, náklad zaměstnavatele je proto nižší než hrubá + 33,8 %.</div>` : ""}
+    ${h.clamped ? `<div class="note"><b>Pozn.:</b> vypočtený ekvivalent vychází pod minimální mzdou ${fmt(P.minMzda)} / měs., na kterou má zaměstnanec na plný úvazek nárok vždy — uvedena je proto minimální mzda. Čistá mzda by pak byla ≈ ${fmt(h.cista / 12)} / měs., tedy víc než čistý příjem OSVČ.</div>` : ""}
+    ${h.nadStropem ? `<div class="note"><b>Pozn.:</b> roční hrubá mzda přesahuje maximální vyměřovací základ ${fmt(P.socMax)} — z částky nad ním se sociální pojistné (7,1 % ani 24,8 %) neplatí, náklad zaměstnavatele je proto nižší než hrubá + 33,8 %.</div>` : ""}
     <div class="note">Zaměstnanec: 7,1 % sociální + 4,5 % zdravotní, stejné slevy a odpočty jako výše. Zaměstnavatel: 24,8 % + 9 %. Nezohledňuje benefity, stravenky, dovolenou ani nemocenskou — reálná hodnota HPP je tedy o něco vyšší, než ukazuje samotná čistá mzda.</div>`;
-
-  $("yearNotice").innerHTML = yt.notice;
-  $("yearNotice").hidden = !profiles.some(p => p.pausal.pasmo === 1);
 }
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-/* samostatný, stažitelný HTML report — window.print() uvnitř iframu artefaktu
-   je tiše potlačen (sandbox bez allow-modals), proto tiskneme až z otevřeného
-   staženého souboru, kde běží mimo sandbox */
-function reportCardHTML(item, best, incomeAnnual) {
+/* samostatný, stažitelný HTML přehled, který po otevření sám nabídne tisk */
+function reportCardHTML(item, best, v, vlastni) {
   if (item.na) return `<div class="rcard"><h3>${esc(item.name)}</h3><p class="na">${esc(item.naMsg)}</p></div>`;
-  const isBest = item === best;
+  const isBest = vlastni && item.total === best.total;
   return `<div class="rcard${isBest ? " best" : ""}">
     ${isBest ? '<div class="rbadge">Vítěz</div>' : ""}
     <h3>${esc(item.name)}</h3>
     <p class="rsub">${esc(item.sub)}</p>
     <p class="rtotal">${esc(fmt(item.total))} / rok</p>
     ${item.table}
-    <p class="rnet">Čistý příjem po odvodech: <b>${esc(fmt(incomeAnnual - item.total))}</b></p>
+    <p class="rnet">${netLabel(v)}: <b>${esc(fmt(netOf(item, v)))}</b></p>
   </div>`;
 }
 
 function buildReportHTML(ctx) {
-  const { incomeAnnual, profiles, realItem, best, runner, save, lost, hpp } = ctx;
+  const { P, v, groups, best, runner, save, lost, hpp } = ctx;
+  const incomeAnnual = v.prijem;
   const dateStr = new Date().toLocaleDateString("cs-CZ");
 
-  const profilesHtml = profiles.map(p => `
+  const profilesHtml = groups.map(g => `
     <section class="rgroup">
-      <h2>${esc(p.title)}</h2>
-      <div class="rrow">${reportCardHTML(p.pausal, best, incomeAnnual)}${reportCardHTML(p.vp, best, incomeAnnual)}</div>
-    </section>`).join("") + (realItem ? `
-    <section class="rgroup">
-      <h2>Vlastní odhad — skutečné výdaje</h2>
-      <div class="rrow">${reportCardHTML(realItem, best, incomeAnnual)}</div>
-    </section>` : "");
+      <h2>${esc(g.title)}</h2>
+      <div class="rrow">${g.items.map(x => reportCardHTML(x, g.best, v, g === groups[0])).join("")}</div>
+    </section>`).join("");
 
   const lostHtml = lost.map(([t, a]) => `<li><span>${esc(t)}</span><b>${esc(a)}</b></li>`).join("");
 
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8">
-<title>Přehled OSVČ ${P.year} — paušální daň vs. výdajový paušál</title>
+<title>Přehled OSVČ ${P.rok} — paušální daň vs. výdajový paušál</title>
 <style>
 body{font-family:Georgia,"Times New Roman",serif;color:#141414;background:#fff;max-width:720px;margin:32px auto;padding:0 20px 40px;line-height:1.5}
 h1{font-size:24px;margin:0 0 4px}
-.meta{font-family:"Courier New",monospace;font-size:12px;color:#717171;margin-bottom:20px}
+.meta{font-family:"Courier New",monospace;font-size:12px;color:#59615F;margin-bottom:20px}
 .verdict{border:1.5px solid #141414;border-radius:2px;background:#EAF5DE;padding:16px 18px;margin-bottom:22px}
 .verdict b{color:#4C6428}
-h2{font-family:"Courier New",monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#717171;border-bottom:1.5px dotted #C7CFD3;padding-bottom:6px;margin:26px 0 12px}
+h2{font-family:"Courier New",monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#59615F;border-bottom:1.5px dotted #C7CFD3;padding-bottom:6px;margin:26px 0 12px}
 .rrow{display:flex;gap:16px;flex-wrap:wrap}
 .rcard{flex:1 1 260px;border:1.5px solid #C7CFD3;border-radius:2px;padding:14px 16px;position:relative}
 .rcard.best{border-color:#141414}
-.rbadge{position:absolute;top:-11px;right:10px;background:#fff;border:2px solid #6AA744;color:#6AA744;font-family:"Courier New",monospace;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:3px}
+.rbadge{position:absolute;top:-11px;right:10px;background:#fff;border:2px solid #3B7219;color:#3B7219;font-family:"Courier New",monospace;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:3px}
 .rcard h3{margin:0 0 2px;font-size:15px}
-.rsub{font-size:12.5px;color:#717171;font-style:italic;margin:0 0 8px}
+.rsub{font-size:12.5px;color:#59615F;font-style:italic;margin:0 0 8px}
 .rtotal{font-family:"Courier New",monospace;font-weight:700;font-size:19px;margin:0 0 6px}
 .rcard table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px}
 .rcard td{padding:3px 0;border-top:1px dotted #C7CFD3}
 .rcard td:last-child{text-align:right;font-family:"Courier New",monospace;font-weight:700}
 .rnet{font-size:12.5px;font-weight:700;border-top:1px dotted #C7CFD3;padding-top:8px;margin:0}
 .rnet b{color:#4C6428}
-.na{color:#717171;font-style:italic;font-size:13px}
+.na{color:#59615F;font-style:italic;font-size:13px}
 .lost{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .lost li{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;border-bottom:1px dotted #C7CFD3;padding-bottom:6px}
-footer{margin-top:30px;font-size:11.5px;color:#717171;border-top:1.5px dotted #C7CFD3;padding-top:12px;line-height:1.6}
+footer{margin-top:30px;font-size:11.5px;color:#59615F;border-top:1.5px dotted #C7CFD3;padding-top:12px;line-height:1.6}
 .actions{margin:22px 0;text-align:center}
 button{background:#00BFE8;color:#141414;border:1.5px solid #141414;border-radius:2px;padding:10px 20px;font:700 14px Georgia,serif;cursor:pointer}
 @media print{.actions{display:none}}
 </style></head>
 <body>
 <h1>Paušální daň, nebo výdajový paušál?</h1>
-<div class="meta">Přehled vygenerován ${esc(dateStr)} · příjem ${esc(fmt(incomeAnnual))} / rok · parametry roku ${P.year}</div>
+<div class="meta">Přehled vygenerován ${esc(dateStr)} · příjem ${esc(fmt(incomeAnnual))} / rok · parametry roku ${P.rok}</div>
 
 <div class="verdict">
-  <b>Nejvýhodnější:</b> ${esc(best.name)}${runner ? ` — ušetříte ${esc(fmt(save))} ročně oproti ${esc(runner.name.toLowerCase())}` : ""}.<br>
-  Celkové roční odvody ${esc(fmt(best.total))} (${(best.total / incomeAnnual * 100).toFixed(1).replace(".", ",")} % příjmů).
+  <b>Nejvýhodnější:</b> ${esc(best.name)}${save ? ` — ušetříte ${esc(fmt(save))} ročně oproti: ${esc(runner.name.toLowerCase())}` : ""}.<br>
+  Celkové roční odvody ${esc(fmt(best.total))} ${incomeAnnual ? `(${pct(best.total / incomeAnnual)} příjmů)` : ""}.
 </div>
 
 ${profilesHtml}
@@ -780,72 +625,56 @@ ${profilesHtml}
 <ul class="lost">${lostHtml}</ul>
 
 <h2>Ekvivalent na HPP</h2>
-<ul class="lost">
+${hpp ? `<ul class="lost">
   <li><span>Cílový čistý příjem (${esc(best.name)})</span><b>${esc(fmt(hpp.targetNet))} / rok · ≈ ${esc(fmt(hpp.targetNet / 12))} / měs.</b></li>
-  <li><span>Potřebná hrubá mzda${hpp.clamped ? " (= minimální mzda — pod ni plný úvazek nelze; čistá mzda pak převýší čistý příjem OSVČ)" : ""}</span><b>${esc(fmt(hpp.grossMonth))} / měs. · ${esc(fmt(hpp.grossYear))} / rok</b></li>
-  <li><span>Náklad zaměstnavatele (hrubá + 33,8 %)</span><b>${esc(fmt(hpp.employerMonth))} / měs. · ${esc(fmt(hpp.employerYear))} / rok</b></li>
+  <li><span>Potřebná hrubá mzda${hpp.clamped ? " (= minimální mzda, čistá mzda pak převýší čistý příjem OSVČ)" : ""}</span><b>${esc(fmt(hpp.grossMonth))} / měs. · ${esc(fmt(hpp.hruba))} / rok</b></li>
+  <li><span>Náklad zaměstnavatele</span><b>${esc(fmt(hpp.naklad / 12))} / měs. · ${esc(fmt(hpp.naklad))} / rok</b></li>
   <li><span>Srovnání s roční fakturací ${esc(fmt(incomeAnnual))}</span><b>${esc(hppDiffText(hpp, incomeAnnual))}</b></li>
-</ul>
+</ul>` : "<p>Po odvodech a výdajích nic nezbude, není co porovnávat.</p>"}
 
 <div class="actions"><button onclick="window.print()">Vytisknout / Uložit jako PDF</button></div>
 
 <footer>
-  Orientační výpočet, nejde o daňové poradenství. ${esc(paramsLine())}
+  Orientační výpočet, nejde o daňové poradenství. ${esc(paramsLine(P))}
 </footer>
 
 <script>window.addEventListener("load", () => setTimeout(() => window.print(), 300));<\/script>
 </body></html>`;
 }
 
-inputs.forEach(id => $(id).addEventListener("input", render));
-document.querySelectorAll('input[name="incomeMode"]').forEach(r => r.addEventListener("change", e => setMode(e.target.value)));
-document.querySelectorAll('input[name="taxYear"]').forEach(r => r.addEventListener("change", e => setYear(e.target.value)));
 
-$("printBtn").addEventListener("click", () => {
-  const html = buildReportHTML(computeAll());
-  const blob = new Blob([html], { type: "text/html" });
-  const url = URL.createObjectURL(blob);
+$("stahnout").addEventListener("click", () => {
+  const ctx = computeAll();
+  const url = URL.createObjectURL(new Blob([buildReportHTML(ctx)], { type: "text/html" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `prehled-osvc-${P.year}.html`;
+  a.download = `prehled-osvc-${ctx.P.rok}.html`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 });
 
-$("shareBtn").addEventListener("click", () => {
-  const code = `${incomeMode === "month" ? "M" : "R"}-${Math.round(+$("income").value)}`;
-  const field = $("shareCode");
-  const status = $("shareStatus");
-  field.value = code;
-  field.select();
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(code).then(
-      () => { status.textContent = "Kód zkopírován do schránky."; },
-      () => { status.textContent = "Kód je vybraný výše — zkopírujte přes Ctrl+C."; }
-    );
-  } else {
-    status.textContent = "Kód je vybraný výše — zkopírujte přes Ctrl+C.";
-  }
-});
-
-function importSharedCode() {
-  const status = $("shareStatus");
-  const parsed = parseShareCode($("importCode").value);
-  if (!parsed) {
-    status.textContent = "Kód nerozpoznán — očekávaný tvar např. R-1200000 nebo M-100000.";
-    return;
-  }
-  applyIncome(parsed.mode, parsed.castka);
-  render();
-  status.textContent = "Částka načtena.";
+/* posuvník a číselné pole drží stejnou hodnotu; pole může jít i nad rozsah posuvníku */
+function nastavPosuvnik() {
+  const r = $("prijemRange"), rocne = volba("obdobi") === "rok";
+  r.max = rocne ? 2400000 : 200000;
+  r.step = rocne ? 10000 : 500;
+  r.value = cislo("prijem");
 }
-$("importBtn").addEventListener("click", importSharedCode);
-$("importCode").addEventListener("keydown", e => { if (e.key === "Enter") importSharedCode(); });
+$("prijemRange").addEventListener("input", () => { $("prijem").value = $("prijemRange").value; });
+document.querySelectorAll('input[name="obdobi"]').forEach(r => r.addEventListener("change", () => {
+  const x = cislo("prijem");
+  $("prijem").value = r.value === "rok" ? Math.round(x * 12) : Math.round(x / 12 * 100) / 100;
+}));
 
-applyIncomeFromParams();
-render();
+/* starší odkazy ve tvaru ?obdobi=rok|mesic&castka=1200000 */
+const stare = new URLSearchParams(location.search), castka = parseFloat(stare.get("castka"));
+if (castka > 0) {
+  document.querySelector(`input[name="obdobi"][value="${stare.get("obdobi") === "mesic" ? "mesic" : "rok"}"]`).checked = true;
+  $("prijem").value = Math.min(castka, 1e9);
+}
+Stranka.start(POLE, () => { nastavPosuvnik(); render(); });
 </script>
 
 </body>
